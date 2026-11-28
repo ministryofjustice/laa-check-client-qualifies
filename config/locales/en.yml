@@ -1568,6 +1568,7 @@ en:
   checks:
     check_answers:
       heading: Check your answers
+      page_title: Check your eligibility answers
       change: Change
       change_aria_label:
         client_age: Change Client age
@@ -1899,6 +1900,7 @@ en:
     capital_table:
       not_assessed: This was not assessed because it would not change the overall result.
     show:
+      page_title: Eligibility result
       likely_to_qualify: Your client is likely to qualify for civil legal aid, for certificated work
       not_likely_to_qualify: Your client is not likely to qualify for civil legal aid, for certificated work
       eligible_intro_paragraphs_html:
