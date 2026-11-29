@@ -67,12 +67,12 @@ RSpec.describe "passported check", type: :feature do
 
       it "renders content" do
         submit_data_to_cfe
-        expect(page).to have_content("Your client is likely to qualify for civil legal aid")
-        expect(page).to have_content("Assessed property value")
-        expect(page).to have_content("Total of home client lives in and any additional property\n£0.00")
-        expect(page).to have_content("Total assessed disposable capital£801.00") # 800 non liquid and 1 from vehicle
-        expect(page).not_to have_content("Income calculation")
-        expect(page).not_to have_content("Outgoings calculation")
+        expect(page).to have_text("Your client is likely to qualify for civil legal aid")
+        expect(page).to have_text("Assessed property value")
+        expect(page).to have_text("Total of home client lives in and any additional property\n£0.00")
+        expect(page).to have_text("Total assessed disposable capital£801.00") # 800 non liquid and 1 from vehicle
+        expect(page).to have_no_text("Income calculation")
+        expect(page).to have_no_text("Outgoings calculation")
       end
     end
   end

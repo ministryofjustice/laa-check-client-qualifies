@@ -11,8 +11,8 @@ RSpec.describe "under_eighteen_assets", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content title
-    expect(page).to have_content "Select yes if your client has assets worth £2,500 or more"
+    expect(page).to have_text title
+    expect(page).to have_text "Select yes if your client has assets worth £2,500 or more"
   end
 
   it "stores the chosen value in the session" do

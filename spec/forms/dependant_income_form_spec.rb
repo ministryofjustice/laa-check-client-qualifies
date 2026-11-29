@@ -10,6 +10,6 @@ RSpec.describe "dependant_income", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content "Select yes if any dependants aged 16 or over get income"
+    expect(page).to have_text "Select yes if any dependants aged 16 or over get income"
   end
 end

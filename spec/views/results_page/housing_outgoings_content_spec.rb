@@ -60,8 +60,8 @@ RSpec.describe "results/show.html.slim" do
 
     it "displays housing cap when client is single and has no dependants" do
       expect(page_text).to match(/Housing payments(.+)£545.00/)
-      expect(page_text).to have_content("Rent and mortgage costs minus any Housing Benefits your client gets")
-      expect(page_text).to have_content("Housing costs are capped at £545 for single clients without dependants")
+      expect(page_text).to have_text("Rent and mortgage costs minus any Housing Benefits your client gets")
+      expect(page_text).to have_text("Housing costs are capped at £545 for single clients without dependants")
     end
 
     context "when client has a partner and dependant" do
@@ -120,10 +120,10 @@ RSpec.describe "results/show.html.slim" do
 
       it "does not display housing cap" do
         expect(page_text).to match(/Housing payments(.+)£600.00/)
-        expect(page_text).to have_content("Rent and mortgage costs minus any Housing Benefits the household gets")
-        expect(page_text).not_to have_content("Rent and mortgage costs minus any Housing Benefits your client gets")
-        expect(page_text).not_to have_content("Housing costs are capped at £545 for single clients without dependants")
-        expect(page_text).to have_content("An allowance of £381.86 applied for each dependant, minus any income they receive")
+        expect(page_text).to have_text("Rent and mortgage costs minus any Housing Benefits the household gets")
+        expect(page_text).to have_no_text("Rent and mortgage costs minus any Housing Benefits your client gets")
+        expect(page_text).to have_no_text("Housing costs are capped at £545 for single clients without dependants")
+        expect(page_text).to have_text("An allowance of £381.86 applied for each dependant, minus any income they receive")
       end
     end
   end

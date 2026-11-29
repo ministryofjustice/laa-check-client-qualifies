@@ -28,7 +28,7 @@ RSpec.describe "Admin authentication" do
     scenario "I visit the admin panel" do
       visit admin_google_oauth2_omniauth_callback_path
       expect(page).to have_current_path("/admins/sign_in")
-      expect(page).to have_content "You are not recognised as an admin"
+      expect(page).to have_text "You are not recognised as an admin"
     end
   end
 end

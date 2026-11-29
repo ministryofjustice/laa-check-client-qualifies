@@ -150,9 +150,9 @@ RSpec.describe "Certificated check without partner", type: :feature do
                    "Investments and valuables\n£700.00Total capital\n£701.00",
                    "Total assessed disposable capital£701.00"]
 
-      key_lines.each { expect(page).to have_content _1 }
+      key_lines.each { expect(page).to have_text _1 }
 
-      expect(page).not_to have_content "Partner"
+      expect(page).to have_no_text "Partner"
     end
   end
 end

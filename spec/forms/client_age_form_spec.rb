@@ -12,8 +12,8 @@ RSpec.describe "client_age", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content title
-    expect(page).to have_content "Select the age group your client is in"
+    expect(page).to have_text title
+    expect(page).to have_text "Select the age group your client is in"
   end
 
   it "stores the chosen value in the session" do

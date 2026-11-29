@@ -28,7 +28,7 @@ RSpec.describe "partner employment status form", type: :feature do
     let(:hint_text) { "Including if the partner is paid in cash, is a sole trader, is a company director, is in a partnership, or gets Statutory Sick Pay or Statutory Maternity Pay" }
 
     it "shows correct hint text for employed" do
-      expect(page).to have_content(hint_text)
+      expect(page).to have_text(hint_text)
     end
   end
 
@@ -37,7 +37,7 @@ RSpec.describe "partner employment status form", type: :feature do
     let(:hint_text) { "Including if the partner is paid in cash, is a sole trader, is in a partnership, or gets Statutory Sick Pay or Statutory Maternity Pay" }
 
     it "shows correct hint text for employed" do
-      expect(page).to have_content(hint_text)
+      expect(page).to have_text(hint_text)
     end
   end
 end

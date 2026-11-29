@@ -24,7 +24,7 @@ RSpec.describe "other_income", :stub_cfe_calls_with_webmock, type: :feature do
     choose "Yes", name: "other_income_form[other_relevant]"
     click_on "Save and continue"
     expect(page).to have_css(".govuk-error-summary__list")
-    expect(page).to have_content("Enter amount of income from other sources received")
+    expect(page).to have_text("Enter amount of income from other sources received")
   end
 
   it "shows custom error messages for other value less than 0" do
@@ -33,7 +33,7 @@ RSpec.describe "other_income", :stub_cfe_calls_with_webmock, type: :feature do
     fill_in "other-income-form-other-conditional-value-field", with: "0"
     click_on "Save and continue"
     expect(page).to have_css(".govuk-error-summary__list")
-    expect(page).to have_content("Amount of income from other sources received in the last 3 months must be more than 0")
+    expect(page).to have_text("Amount of income from other sources received in the last 3 months must be more than 0")
   end
 
   it "shows custom error messages for non-numeric other value" do
@@ -42,7 +42,7 @@ RSpec.describe "other_income", :stub_cfe_calls_with_webmock, type: :feature do
     fill_in "other-income-form-other-conditional-value-field", with: "pikachu"
     click_on "Save and continue"
     expect(page).to have_css(".govuk-error-summary__list")
-    expect(page).to have_content("Amount of income from other sources received in the last 3 months must be a number")
+    expect(page).to have_text("Amount of income from other sources received in the last 3 months must be a number")
   end
 
   it "stores the chosen values in the session" do

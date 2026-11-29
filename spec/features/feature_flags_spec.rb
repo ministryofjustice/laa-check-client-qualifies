@@ -16,8 +16,8 @@ RSpec.describe "Feature flags" do
 
     scenario "I see all public feature flags" do
       visit feature_flags_path
-      expect(page).to have_content "static_flagYes"
-      expect(page).to have_content "time_dependant_flagNo"
+      expect(page).to have_text "static_flagYes"
+      expect(page).to have_text "time_dependant_flagNo"
     end
   end
 
@@ -30,7 +30,7 @@ RSpec.describe "Feature flags" do
 
     scenario "I see link to edit a feature flag" do
       visit feature_flags_path
-      expect(page).to have_content "Override"
+      expect(page).to have_text "Override"
     end
   end
 

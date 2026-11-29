@@ -22,7 +22,7 @@ RSpec.describe "dependant_income_details", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content "Enter income the dependant gets"
+    expect(page).to have_text "Enter income the dependant gets"
   end
 
   it "saves what I enter to the session" do
@@ -50,7 +50,7 @@ RSpec.describe "dependant_income_details", type: :feature do
     it "only shows as many incomes as I have dependants" do
       expect(page).to have_text "Dependant 1"
       expect(page).to have_text "Dependant 2"
-      expect(page).not_to have_text "Dependant 3"
+      expect(page).to have_no_text "Dependant 3"
     end
   end
 
@@ -59,9 +59,9 @@ RSpec.describe "dependant_income_details", type: :feature do
       it "does not trigger the error" do
         fill_in "1-amount", with: "hello world"
         click_on "Save and continue"
-        expect(page).not_to have_content "If this dependant gets income equivalent to %{limit} or more per month, go back and remove them as a dependant to continue with this check."
-        expect(page).to have_content "Select when the dependant normally gets this income"
-        expect(page).to have_content "Income for the dependant must be a number"
+        expect(page).to have_no_text "If this dependant gets income equivalent to %{limit} or more per month, go back and remove them as a dependant to continue with this check."
+        expect(page).to have_text "Select when the dependant normally gets this income"
+        expect(page).to have_text "Income for the dependant must be a number"
       end
     end
 
@@ -72,14 +72,14 @@ RSpec.describe "dependant_income_details", type: :feature do
         fill_in "1-amount", with: monthly_limit
         choose "1-frequency-monthly"
         click_on "Save and continue"
-        expect(page).to have_content "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant to continue with this check."
+        expect(page).to have_text "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant to continue with this check."
       end
 
       it "does not show an error message when below the limit" do
         fill_in "1-amount", with: "361.67"
         choose "1-frequency-monthly"
         click_on "Save and continue"
-        expect(page).not_to have_content "If this dependant gets income equivalent to %{limit} or more per month, go back and remove them as a dependant to continue with this check."
+        expect(page).to have_no_text "If this dependant gets income equivalent to %{limit} or more per month, go back and remove them as a dependant to continue with this check."
       end
     end
 
@@ -90,14 +90,14 @@ RSpec.describe "dependant_income_details", type: :feature do
         fill_in "1-amount", with: three_month_limit
         choose "1-frequency-three_months"
         click_on "Save and continue"
-        expect(page).to have_content "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
+        expect(page).to have_text "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
       end
 
       it "does not show an error message when below the limit" do
         fill_in "1-amount", with: "1085.09"
         choose "1-frequency-three_months"
         click_on "Save and continue"
-        expect(page).not_to have_content "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
+        expect(page).to have_no_text "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
       end
     end
 
@@ -108,14 +108,14 @@ RSpec.describe "dependant_income_details", type: :feature do
         fill_in "1-amount", with: weekly_limit
         choose "1-frequency-every_week"
         click_on "Save and continue"
-        expect(page).to have_content "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
+        expect(page).to have_text "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
       end
 
       it "does not show an error message when below the limit" do
         fill_in "1-amount", with: "83.46"
         choose "1-frequency-every_week"
         click_on "Save and continue"
-        expect(page).not_to have_content "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
+        expect(page).to have_no_text "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
       end
     end
 
@@ -126,14 +126,14 @@ RSpec.describe "dependant_income_details", type: :feature do
         fill_in "1-amount", with: fortnightly_limit
         choose "1-frequency-every_two_weeks"
         click_on "Save and continue"
-        expect(page).to have_content "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
+        expect(page).to have_text "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
       end
 
       it "does not show an error message when below the limit" do
         fill_in "1-amount", with: "166.93"
         choose "1-frequency-every_two_weeks"
         click_on "Save and continue"
-        expect(page).not_to have_content "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
+        expect(page).to have_no_text "If this dependant gets income equivalent to £381.86 or more per month, go back and remove them as a dependant"
       end
     end
   end

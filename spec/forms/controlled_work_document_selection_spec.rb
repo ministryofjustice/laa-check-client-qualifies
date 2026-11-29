@@ -12,13 +12,13 @@ RSpec.describe "cw_selection", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Continue to download and finish"
-    expect(page).to have_content " Select which form you need"
+    expect(page).to have_text " Select which form you need"
   end
 
   it "requires me to choose a language" do
     choose "CW1 - legal help, help at court or family help (lower)"
     click_on "Continue to download and finish"
-    expect(page).to have_content "Select which language you need the form in"
+    expect(page).to have_text "Select which language you need the form in"
   end
 
   context "when there is pensioner disregard applied" do
@@ -34,7 +34,7 @@ RSpec.describe "cw_selection", type: :feature do
     end
 
     it "shows the alert" do
-      expect(page).to have_content "60 or over disregard (also known as the pensioner disregard)"
+      expect(page).to have_text "60 or over disregard (also known as the pensioner disregard)"
     end
   end
 
@@ -51,7 +51,7 @@ RSpec.describe "cw_selection", type: :feature do
     end
 
     it "does not show the alert when there is no pensioner disregard applied" do
-      expect(page).not_to have_content "60 or over disregard (also known as the pensioner disregard)"
+      expect(page).to have_no_text "60 or over disregard (also known as the pensioner disregard)"
     end
   end
 
@@ -74,7 +74,7 @@ RSpec.describe "cw_selection", type: :feature do
     end
 
     it "shows the shared ownership alert" do
-      expect(page).to have_content "Shared ownership"
+      expect(page).to have_text "Shared ownership"
     end
   end
 
@@ -97,7 +97,7 @@ RSpec.describe "cw_selection", type: :feature do
     end
 
     it "does not show the alert when main home is not shared ownership" do
-      expect(page).not_to have_content "Shared ownership"
+      expect(page).to have_no_text "Shared ownership"
     end
   end
 
@@ -105,18 +105,18 @@ RSpec.describe "cw_selection", type: :feature do
     choose "CW1 - legal help, help at court or family help (lower)"
     choose "English"
     click_on "Continue to download and finish"
-    expect(page).to have_content "You've reached the end of this service"
+    expect(page).to have_text "You've reached the end of this service"
   end
 
   it "allows me to proceed in Welsh when I select a CW1 form" do
     choose "CW1 - legal help, help at court or family help (lower)"
     choose "Welsh"
     click_on "Continue to download and finish"
-    expect(page).to have_content "You've reached the end of this service"
+    expect(page).to have_text "You've reached the end of this service"
   end
 
   it "shows the freeform feedback widget" do
-    expect(page).to have_content "Give feedback on this page"
+    expect(page).to have_text "Give feedback on this page"
   end
 
   context "when the client is asylum supported" do
@@ -129,11 +129,11 @@ RSpec.describe "cw_selection", type: :feature do
     end
 
     it "only shows CW1 and CW2 forms" do
-      expect(page).to have_content "CW1 - legal help, help at court or family help (lower)"
-      expect(page).to have_content "CW2 (IMM) - immigration"
-      expect(page).not_to have_content "CW1&2 - mental health"
-      expect(page).not_to have_content "CW5 - help with family mediation"
-      expect(page).not_to have_content "CIV Means 7 - family mediation"
+      expect(page).to have_text "CW1 - legal help, help at court or family help (lower)"
+      expect(page).to have_text "CW2 (IMM) - immigration"
+      expect(page).to have_no_text "CW1&2 - mental health"
+      expect(page).to have_no_text "CW5 - help with family mediation"
+      expect(page).to have_no_text "CIV Means 7 - family mediation"
     end
   end
 
@@ -146,11 +146,11 @@ RSpec.describe "cw_selection", type: :feature do
     end
 
     it "only shows CW2 and CW1&2 forms" do
-      expect(page).not_to have_content "CW1 - legal help, help at court or family help (lower)"
-      expect(page).to have_content "CW2 (IMM) - immigration"
-      expect(page).to have_content "CW1&2 - mental health"
-      expect(page).not_to have_content "CW5 - help with family mediation"
-      expect(page).not_to have_content "CIV Means 7 - family mediation"
+      expect(page).to have_no_text "CW1 - legal help, help at court or family help (lower)"
+      expect(page).to have_text "CW2 (IMM) - immigration"
+      expect(page).to have_text "CW1&2 - mental health"
+      expect(page).to have_no_text "CW5 - help with family mediation"
+      expect(page).to have_no_text "CIV Means 7 - family mediation"
     end
   end
 end

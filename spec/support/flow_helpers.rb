@@ -169,11 +169,11 @@ def fill_in_other_income_screen(screen_name: :other_income, choice: "No", values
   choose choice, name: "#{screen_name}_form[friends_or_family_relevant]"
   fill_in "#{screen_name}_form[friends_or_family_conditional_value]", with: values.fetch(:friends_or_family, "0") if page.text.include?("Amount")
   fill_in "#{screen_name}_form[friends_or_family_frequency]", with: frequencies.fetch(:friends_or_family, "0") if page.text.include?("Frequency?")
-  choose choice, name:  "#{screen_name}_form[maintenance_relevant]"
-  choose choice, name:  "#{screen_name}_form[property_or_lodger_relevant]"
-  choose choice, name:  "#{screen_name}_form[pension_relevant]"
-  choose choice, name:  "#{screen_name}_form[student_finance_relevant]"
-  choose choice, name:  "#{screen_name}_form[other_relevant]"
+  choose choice, name: "#{screen_name}_form[maintenance_relevant]"
+  choose choice, name: "#{screen_name}_form[property_or_lodger_relevant]"
+  choose choice, name: "#{screen_name}_form[pension_relevant]"
+  choose choice, name: "#{screen_name}_form[student_finance_relevant]"
+  choose choice, name: "#{screen_name}_form[other_relevant]"
   click_on "Save and continue"
 end
 

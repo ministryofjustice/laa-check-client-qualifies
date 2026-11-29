@@ -11,8 +11,8 @@ RSpec.describe "regular_income", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content title
-    expect(page).to have_content "Select yes if your client gets regular income"
+    expect(page).to have_text title
+    expect(page).to have_text "Select yes if your client gets regular income"
   end
 
   it "stores the chosen value in the session" do

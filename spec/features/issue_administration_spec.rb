@@ -12,17 +12,17 @@ RSpec.describe "Issue administration" do
     fill_in "Problem title", with: "Problem with childcare costs"
     fill_in "Description", with: "We are working to resolve the problem"
     click_on "Publish"
-    expect(page).to have_content "Issue published"
+    expect(page).to have_text "Issue published"
     visit root_path
-    expect(page).to have_content "A problem has been identified with childcare costs. Learn more."
+    expect(page).to have_text "A problem has been identified with childcare costs. Learn more."
     visit updates_path
-    expect(page).to have_content "Problem with childcare costs\nActive"
+    expect(page).to have_text "Problem with childcare costs\nActive"
   end
 
   scenario "I leave fields blank" do
     within(".navbar") { click_on "Publish new issue" }
     click_on "Publish"
-    expect(page).to have_content "Title can't be blank"
+    expect(page).to have_text "Title can't be blank"
   end
 
   context "when an issue is live" do
@@ -39,13 +39,13 @@ RSpec.describe "Issue administration" do
       fill_in "Update description", with: "We have identified the source of the problem"
       click_on "Update"
       visit updates_path
-      expect(page).to have_content "We have identified the source of the problem"
+      expect(page).to have_text "We have identified the source of the problem"
     end
 
     scenario "I leave update fields blank" do
       click_on "Publish update"
       click_on "Update"
-      expect(page).to have_content "Content can't be blank"
+      expect(page).to have_text "Content can't be blank"
     end
 
     scenario "I resolve an issue" do
@@ -53,16 +53,16 @@ RSpec.describe "Issue administration" do
       fill_in "Resolution text", with: "We have fixed the problem"
       click_on "Resolve problem"
       visit root_path
-      expect(page).to have_content "We have resolved the problem with childcare costs. Learn more."
+      expect(page).to have_text "We have resolved the problem with childcare costs. Learn more."
       visit updates_path
-      expect(page).to have_content "Problem with childcare costs\nResolved"
-      expect(page).to have_content "We have fixed the problem"
+      expect(page).to have_text "Problem with childcare costs\nResolved"
+      expect(page).to have_text "We have fixed the problem"
     end
 
     scenario "I leave resolution fields blank" do
       click_on "Resolve"
       click_on "Resolve problem"
-      expect(page).to have_content "Content can't be blank"
+      expect(page).to have_text "Content can't be blank"
     end
   end
 end

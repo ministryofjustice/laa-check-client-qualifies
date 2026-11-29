@@ -10,14 +10,14 @@ RSpec.describe "Basic auth" do
   context "when basic authentication is enabled", :basic_authentication_flag do
     scenario "I can't access any screen without a password" do
       visit root_path
-      expect(page).to have_content "This URL is private"
+      expect(page).to have_text "This URL is private"
     end
 
     scenario "I can access the screen if I provide a password" do
       visit root_path
       fill_in :password, with: "password"
       click_on "Continue"
-      expect(page).to have_content "likely to get civil legal aid"
+      expect(page).to have_text "likely to get civil legal aid"
     end
 
     scenario "I am returned to the path I was on" do
@@ -31,7 +31,7 @@ RSpec.describe "Basic auth" do
       visit root_path
       fill_in :password, with: "wrong"
       click_on "Continue"
-      expect(page).to have_content "There is a problem"
+      expect(page).to have_text "There is a problem"
     end
 
     scenario "I am not looped" do

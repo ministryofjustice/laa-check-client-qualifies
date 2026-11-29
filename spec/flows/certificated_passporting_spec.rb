@@ -26,7 +26,7 @@ RSpec.describe "Certificated, passported flow", :calls_cfe_early_returns_not_ine
       end
 
       it "doesnt show income section" do
-        expect(page).not_to have_content(income_section_text)
+        expect(page).to have_no_text(income_section_text)
       end
 
       it "shows correct sections" do
@@ -52,7 +52,7 @@ RSpec.describe "Certificated, passported flow", :calls_cfe_early_returns_not_ine
       end
 
       it "shows income section as questions have been asked" do
-        expect(page).to have_content(income_section_text)
+        expect(page).to have_text(income_section_text)
       end
 
       it "shows correct sections" do

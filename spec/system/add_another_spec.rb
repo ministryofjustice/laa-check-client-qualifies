@@ -16,7 +16,7 @@ RSpec.describe "Add another JS", :stub_cfe_calls_with_webmock do
 
     it "shows an error message if no value is entered" do
       click_on "Save and continue"
-      expect(page).to have_content "Enter the estimated value of the vehicle"
+      expect(page).to have_text "Enter the estimated value of the vehicle"
     end
 
     it "shows numbered error messages if there are more than 1 on the page", :slow do
@@ -27,7 +27,7 @@ RSpec.describe "Add another JS", :stub_cfe_calls_with_webmock do
       click_on "Add another vehicle"
 
       click_on "Save and continue"
-      expect(page).to have_content "Enter the estimated value of vehicle 2"
+      expect(page).to have_text "Enter the estimated value of vehicle 2"
     end
 
     it "lets me add multiple vehicles", :slow do
@@ -106,9 +106,9 @@ RSpec.describe "Add another JS", :stub_cfe_calls_with_webmock do
       choose "No", name: "vehicle_model[items][2][vehicle_in_regular_use]"
       click_on "Save and continue"
 
-      expect(page).to have_content "Enter the estimated value of vehicle 2"
+      expect(page).to have_text "Enter the estimated value of vehicle 2"
       click_on "remove-2"
-      expect(page).not_to have_content "Enter the estimated value of vehicle 2"
+      expect(page).to have_no_text "Enter the estimated value of vehicle 2"
     end
 
     it "rewords error messages pertaining items that come after a removed item", :slow do
@@ -129,9 +129,9 @@ RSpec.describe "Add another JS", :stub_cfe_calls_with_webmock do
       choose "No", name: "vehicle_model[items][3][vehicle_in_regular_use]"
       click_on "Save and continue"
 
-      expect(page).to have_content "Enter the estimated value of vehicle 3"
+      expect(page).to have_text "Enter the estimated value of vehicle 3"
       click_on "remove-2"
-      expect(page).to have_content "Enter the estimated value of vehicle 2"
+      expect(page).to have_text "Enter the estimated value of vehicle 2"
     end
 
     it "lets me remove a vehicle and I can still interact with conditional reveals", :slow do
@@ -188,7 +188,7 @@ RSpec.describe "Add another JS", :stub_cfe_calls_with_webmock do
       fill_in "2-mortgage", with: "Invalid"
       choose "2-inline-owned-with-mortgage-false"
       click_on "Save and continue"
-      expect(page).to have_content "Client assets" # No validation message is shown because the invalid input is irrelevant
+      expect(page).to have_text "Client assets" # No validation message is shown because the invalid input is irrelevant
     end
   end
 end

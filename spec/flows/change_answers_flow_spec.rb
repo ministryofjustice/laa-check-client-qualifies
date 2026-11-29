@@ -13,7 +13,7 @@ RSpec.describe "Change answers", :stub_cfe_calls_with_webmock, type: :feature do
     fill_in_employment_status_screen(choice: "Employed")
     fill_in_income_screen
     confirm_screen("check_answers")
-    expect(page).to have_content "What is your client's employment status?Employed or self-employed"
+    expect(page).to have_text "What is your client's employment status?Employed or self-employed"
   end
 
   it "does not save my changes if I back out of them" do
@@ -29,7 +29,7 @@ RSpec.describe "Change answers", :stub_cfe_calls_with_webmock, type: :feature do
     fill_in_employment_status_screen(choice: "Employed")
     visit check_answers_url # simulate clicking 'back' twice from employment details screen
     confirm_screen("check_answers")
-    expect(page).to have_content "What is your client's employment status?Unemployed"
+    expect(page).to have_text "What is your client's employment status?Unemployed"
   end
 
   it "can handle a switch from passporting to not" do
@@ -90,8 +90,8 @@ RSpec.describe "Change answers", :stub_cfe_calls_with_webmock, type: :feature do
     # currently fails on the line below because it goes to property_entry and not to shared_ownership_housing_costs
     fill_in_shared_ownership_housing_costs_screen(rent: 125, mortgage: 125, housing_benefit: 120.00)
     confirm_screen(:property_entry)
-    expect(page).to have_content "The home your client usually lives in"
-    expect(page).to have_content "How much is left to pay on the mortgage?"
+    expect(page).to have_text "The home your client usually lives in"
+    expect(page).to have_text "How much is left to pay on the mortgage?"
   end
 
   it "directs passported users to the correct screen" do
@@ -137,7 +137,7 @@ RSpec.describe "Change answers", :stub_cfe_calls_with_webmock, type: :feature do
       fill_in_property_screen(choice: "Yes, through a shared ownership scheme")
       fill_in_housing_shared_who_screen(choice: "No")
       confirm_screen(:cannot_use_service)
-      expect(page).to have_content "You cannot use this service if your client joint-owns a shared ownership property with the landlord and someone else."
+      expect(page).to have_text "You cannot use this service if your client joint-owns a shared ownership property with the landlord and someone else."
     end
 
     it "redirects to the exit page when the user selects 'No' after initial selection `Yes, owned outright`" do
@@ -151,7 +151,7 @@ RSpec.describe "Change answers", :stub_cfe_calls_with_webmock, type: :feature do
       fill_in_property_screen(choice: "Yes, through a shared ownership scheme")
       fill_in_housing_shared_who_screen(choice: "No")
       confirm_screen(:cannot_use_service)
-      expect(page).to have_content "You cannot use this service if your client joint-owns a shared ownership property with the landlord and someone else."
+      expect(page).to have_text "You cannot use this service if your client joint-owns a shared ownership property with the landlord and someone else."
     end
   end
 end

@@ -101,7 +101,7 @@ RSpec.describe "employment status form", :calls_cfe_early_returns_not_ineligible
     let(:hint_text) { "Including if your client is paid in cash, is a sole trader, is a company director, is in a partnership, or gets Statutory Sick Pay or Statutory Maternity Pay" }
 
     it "shows correct hint text for employed" do
-      expect(page).to have_content(hint_text)
+      expect(page).to have_text(hint_text)
     end
   end
 
@@ -110,7 +110,7 @@ RSpec.describe "employment status form", :calls_cfe_early_returns_not_ineligible
     let(:hint_text) { "Including if your client is paid in cash, is a sole trader, is in a partnership, or gets Statutory Sick Pay or Statutory Maternity Pay" }
 
     it "shows correct hint text for employed" do
-      expect(page).to have_content(hint_text)
+      expect(page).to have_text(hint_text)
     end
   end
 end

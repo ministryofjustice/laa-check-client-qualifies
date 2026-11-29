@@ -12,8 +12,8 @@ RSpec.describe "aggregated_means", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content title
-    expect(page).to have_content "Select yes if you will aggregate your client’s means with another person’s means"
+    expect(page).to have_text title
+    expect(page).to have_text "Select yes if you will aggregate your client’s means with another person’s means"
   end
 
   it "stores the chosen value in the session" do
