@@ -28,7 +28,7 @@ RSpec.describe "mortgage_or_loan_payment", :calls_cfe_early_returns_not_ineligib
 
   context "when MTR accelerated is in effect" do
     it "shows new content" do
-      expect(page).to have_content("What are the mortgage or loan payments for the home your client usually lives in?")
+      expect(page).to have_text("What are the mortgage or loan payments for the home your client usually lives in?")
     end
   end
 
@@ -39,7 +39,7 @@ RSpec.describe "mortgage_or_loan_payment", :calls_cfe_early_returns_not_ineligib
 
     context "with MTR accelerated" do
       it "shows new content" do
-        expect(page).to have_content("What are the mortgage or loan payments for the home the client usually lives in?")
+        expect(page).to have_text("What are the mortgage or loan payments for the home the client usually lives in?")
       end
 
       it "shows correct sections" do

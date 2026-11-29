@@ -4,16 +4,16 @@ RSpec.describe "Updates page" do
   scenario "The latest change log date is visible on the start page" do
     create :change_log, published: true, released_on: "2023-4-1"
     visit root_path
-    expect(page).to have_content "Last updated 1 April 2023"
+    expect(page).to have_text "Last updated 1 April 2023"
   end
 
   scenario "I can view details of a published change log" do
     change_log = create :change_log, published: true, tag: "mtr", released_on: "2023-4-1"
     visit updates_path
-    expect(page).to have_content "1 April 2023"
-    expect(page).to have_content "Means test review"
-    expect(page).to have_content change_log.title
-    expect(page).to have_content change_log.content.to_plain_text.strip
+    expect(page).to have_text "1 April 2023"
+    expect(page).to have_text "Means test review"
+    expect(page).to have_text change_log.title
+    expect(page).to have_text change_log.content.to_plain_text.strip
   end
 
   scenario "I can view details of an active issue" do
@@ -22,9 +22,9 @@ RSpec.describe "Updates page" do
     create :issue_update, issue:, utc_timestamp: 1.hour.ago, content: "We have identified the source of the problem"
     create :issue_update, issue:, utc_timestamp: 25.hours.ago, content: "We are aware of a problem"
     visit updates_path
-    expect(page).to have_content "1 June 2023\n#{issue.title}\nActive\nStatus: Unresolved"
-    expect(page).to have_content "18:00\nWe have identified the source of the problem"
-    expect(page).to have_content "31 May 2023 18:00\nWe are aware of a problem"
+    expect(page).to have_text "1 June 2023\n#{issue.title}\nActive\nStatus: Unresolved"
+    expect(page).to have_text "18:00\nWe have identified the source of the problem"
+    expect(page).to have_text "31 May 2023 18:00\nWe are aware of a problem"
   end
 
   scenario "I can view details of a resolved issue" do
@@ -33,8 +33,8 @@ RSpec.describe "Updates page" do
     create :issue_update, issue:, utc_timestamp: 1.hour.ago, content: "We fixed the problem"
     create :issue_update, issue:, utc_timestamp: 25.hours.ago, content: "We are aware of a problem"
     visit updates_path
-    expect(page).to have_content "1 June 2023\n#{issue.title}\nResolved\nStatus: Resolved 1 June 2023 18:00"
-    expect(page).to have_content "18:00\nWe fixed the problem"
-    expect(page).to have_content "31 May 2023 18:00\nWe are aware of a problem"
+    expect(page).to have_text "1 June 2023\n#{issue.title}\nResolved\nStatus: Resolved 1 June 2023 18:00"
+    expect(page).to have_text "18:00\nWe fixed the problem"
+    expect(page).to have_text "31 May 2023 18:00\nWe are aware of a problem"
   end
 end

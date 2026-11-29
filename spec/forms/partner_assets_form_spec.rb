@@ -36,14 +36,14 @@ RSpec.describe "partner_assets", :calls_cfe_early_returns_not_ineligible, type: 
     let(:level_of_help) { "certificated" }
 
     it "shows appropriate links" do
-      expect(page).to have_content "Clients with partners who are prisoners"
+      expect(page).to have_text "Clients with partners who are prisoners"
     end
 
     context "when partner is self-employed" do
       let(:self_employed) { true }
 
       it "shows content about self-employed applicants" do
-        expect(page).to have_content "Business capital for self-employed clients"
+        expect(page).to have_text "Business capital for self-employed clients"
       end
     end
   end

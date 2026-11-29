@@ -40,10 +40,10 @@ RSpec.describe "Under-18 checks" do
     context "when hitting the API", :end2end do
       it "renders content" do
         click_on "Submit"
-        expect(page).to have_content("Your client qualifies for civil legal aid without a means test, for certificated work")
-        expect(page).not_to have_content("Income calculation")
-        expect(page).not_to have_content("Outgoings calculation")
-        expect(page).not_to have_content("Capital calculation")
+        expect(page).to have_text("Your client qualifies for civil legal aid without a means test, for certificated work")
+        expect(page).to have_no_text("Income calculation")
+        expect(page).to have_no_text("Outgoings calculation")
+        expect(page).to have_no_text("Capital calculation")
       end
     end
   end
@@ -84,10 +84,10 @@ RSpec.describe "Under-18 checks" do
     context "when hitting the API", :end2end do
       it "renders content" do
         click_on "Submit"
-        expect(page).to have_content("Your client qualifies for civil legal aid without a means test, for controlled legal representation")
-        expect(page).not_to have_content("Income calculation")
-        expect(page).not_to have_content("Outgoings calculation")
-        expect(page).not_to have_content("Capital calculation")
+        expect(page).to have_text("Your client qualifies for civil legal aid without a means test, for controlled legal representation")
+        expect(page).to have_no_text("Income calculation")
+        expect(page).to have_no_text("Outgoings calculation")
+        expect(page).to have_no_text("Capital calculation")
       end
     end
   end
@@ -132,10 +132,10 @@ RSpec.describe "Under-18 checks" do
     context "when hitting the API", :end2end do
       it "renders content" do
         click_on "Submit"
-        expect(page).to have_content("Your client qualifies for civil legal aid without a full means test, for controlled work and family mediation")
-        expect(page).not_to have_content("Income calculation")
-        expect(page).not_to have_content("Outgoings calculation")
-        expect(page).not_to have_content("Capital calculation")
+        expect(page).to have_text("Your client qualifies for civil legal aid without a full means test, for controlled work and family mediation")
+        expect(page).to have_no_text("Income calculation")
+        expect(page).to have_no_text("Outgoings calculation")
+        expect(page).to have_no_text("Capital calculation")
       end
     end
   end

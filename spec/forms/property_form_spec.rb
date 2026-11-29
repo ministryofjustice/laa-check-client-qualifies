@@ -40,7 +40,7 @@ RSpec.describe "property", :calls_cfe_early_returns_not_ineligible, type: :featu
   context "when MTR accelerated is in effect" do
     context "when single" do
       it "shows new content" do
-        expect(page).to have_content("who are away from their usual home")
+        expect(page).to have_text("who are away from their usual home")
       end
     end
 
@@ -48,7 +48,7 @@ RSpec.describe "property", :calls_cfe_early_returns_not_ineligible, type: :featu
       let(:partner) { true }
 
       it "shows new content" do
-        expect(page).to have_content("Clients who are away from their usual home")
+        expect(page).to have_text("Clients who are away from their usual home")
       end
 
       context "with check answers" do
@@ -57,7 +57,7 @@ RSpec.describe "property", :calls_cfe_early_returns_not_ineligible, type: :featu
         end
 
         it "shows new content" do
-          expect(page).to have_content "Home client usually lives in"
+          expect(page).to have_text "Home client usually lives in"
         end
       end
     end

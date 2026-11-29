@@ -21,7 +21,7 @@ RSpec.describe "Under 18 flow", :stub_cfe_calls_with_webmock, type: :feature do
 
     it "shows additional questions" do
       confirm_screen(:check_answers)
-      expect(page).to have_content clr_text
+      expect(page).to have_text clr_text
     end
 
     it "shows correct sections" do
@@ -106,8 +106,8 @@ RSpec.describe "Under 18 flow", :stub_cfe_calls_with_webmock, type: :feature do
 
     it "hits check answers" do
       confirm_screen(:check_answers)
-      expect(page).not_to have_content u18_regular_income
-      expect(page).not_to have_content u18_assets
+      expect(page).to have_no_text u18_regular_income
+      expect(page).to have_no_text u18_assets
     end
 
     it "shows correct sections" do
@@ -155,7 +155,7 @@ RSpec.describe "Under 18 flow", :stub_cfe_calls_with_webmock, type: :feature do
 
     it "hits check answers" do
       confirm_screen(:check_answers)
-      expect(page).not_to have_content u18_assets
+      expect(page).to have_no_text u18_assets
     end
 
     it "shows correct sections" do
@@ -460,7 +460,7 @@ RSpec.describe "Under 18 flow", :stub_cfe_calls_with_webmock, type: :feature do
 
     it "hits check answers" do
       confirm_screen(:check_answers)
-      expect(page).not_to have_content clr_text
+      expect(page).to have_no_text clr_text
     end
 
     it "shows correct sections" do

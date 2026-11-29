@@ -8,6 +8,6 @@ RSpec.describe "Invalid session", :throws_cfe_error, type: :feature do
     start_assessment
     fill_in_forms_until(:other_income)
     fill_in_other_income_screen
-    expect(page).to have_content "Your answers have been deleted"
+    expect(page).to have_text "Your answers have been deleted"
   end
 end

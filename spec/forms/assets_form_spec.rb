@@ -45,7 +45,7 @@ RSpec.describe "assets", :calls_cfe_early_returns_not_ineligible, type: :feature
     end
 
     it "shows SMOD checkbox" do
-      expect(page).to have_content(I18n.t("generic.dispute"))
+      expect(page).to have_text(I18n.t("generic.dispute"))
     end
   end
 
@@ -53,30 +53,30 @@ RSpec.describe "assets", :calls_cfe_early_returns_not_ineligible, type: :feature
     let(:immigration_or_asylum) { true }
 
     it "shows no SMOD checkbox" do
-      expect(page).not_to have_content(I18n.t("generic.dispute"))
+      expect(page).to have_no_text(I18n.t("generic.dispute"))
     end
   end
 
   it "shows content about special applicants" do
-    expect(page).to have_content "Clients who are bankrupt"
+    expect(page).to have_text "Clients who are bankrupt"
   end
 
   context "when the check is certificated" do
     let(:level_of_help) { :certificated }
 
     it "shows appropriate links" do
-      expect(page).to have_content "Clients who are bankrupt"
+      expect(page).to have_text "Clients who are bankrupt"
     end
 
     it "does not show content about self-employed applicants" do
-      expect(page).not_to have_content "Business capital for self-employed clients"
+      expect(page).to have_no_text "Business capital for self-employed clients"
     end
 
     context "when client is self-employed" do
       let(:self_employed) { true }
 
       it "shows content about self-employed applicants" do
-        expect(page).to have_content "Business capital for self-employed clients"
+        expect(page).to have_text "Business capital for self-employed clients"
       end
     end
   end
@@ -90,11 +90,11 @@ RSpec.describe "assets", :calls_cfe_early_returns_not_ineligible, type: :feature
     let(:investments_content) { "Does your client have any investments?" }
 
     it "shows the reveal question for valuables" do
-      expect(page).to have_content valuables_content
+      expect(page).to have_text valuables_content
     end
 
     it "shows the reveal question for investments" do
-      expect(page).to have_content investments_content
+      expect(page).to have_text investments_content
     end
 
     it "shows correct sections" do

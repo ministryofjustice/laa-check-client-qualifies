@@ -12,7 +12,7 @@ Rails.application.configure do
     policy.object_src  :none
 
     # This is the SHA for the inline javascript used by the static service unavailable page (as it's static, it can't use a nonce)
-    policy.script_src  "'sha256-+6WnXIl4mbFTCARd8N3COQmT3bJJmo32N8q8ZSQAIcU='", :self, :https, :report_sample
+    policy.script_src "'sha256-+6WnXIl4mbFTCARd8N3COQmT3bJJmo32N8q8ZSQAIcU='", :self, :https, :report_sample
 
     # These are the SHAs for the inline CSS used by the static service unavailable and not found pages
     # (as they're static, they can't use a nonce)

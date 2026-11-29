@@ -14,8 +14,8 @@ RSpec.describe "under_18_clr", type: :feature do
 
   it "shows an error message if no selection is made" do
     click_on "Save and continue"
-    expect(page).to have_content title
-    expect(page).to have_content "Select yes if the work is controlled legal representation (CLR)"
+    expect(page).to have_text title
+    expect(page).to have_text "Select yes if the work is controlled legal representation (CLR)"
   end
 
   context "with check answers" do

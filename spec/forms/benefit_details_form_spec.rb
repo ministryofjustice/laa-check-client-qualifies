@@ -19,7 +19,7 @@ RSpec.describe "benefit_details", :calls_cfe_early_returns_not_ineligible, type:
       end
 
       it "shows benefit details" do
-        expect(page).to have_content benefit_text
+        expect(page).to have_text benefit_text
       end
     end
 
@@ -30,7 +30,7 @@ RSpec.describe "benefit_details", :calls_cfe_early_returns_not_ineligible, type:
       end
 
       it "shows benefit details" do
-        expect(page).not_to have_content benefit_text
+        expect(page).to have_no_text benefit_text
       end
     end
   end
@@ -43,7 +43,7 @@ RSpec.describe "benefit_details", :calls_cfe_early_returns_not_ineligible, type:
 
     it "shows an error message if no value is entered" do
       click_on "Save and continue"
-      expect(page).to have_content "Enter benefit amount"
+      expect(page).to have_text "Enter benefit amount"
     end
 
     it "saves what I enter to the session" do

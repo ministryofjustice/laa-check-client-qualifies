@@ -89,10 +89,10 @@ RSpec.describe "housing_costs", :calls_cfe_early_returns_not_ineligible, type: :
       end
 
       it "shows the conditional reveal answer" do
-        expect(page).not_to have_content "Is Housing Benefit claimed at the home the client lives in?"
-        expect(page).to have_content "Housing Benefit"
-        expect(page).to have_content "12.67"
-        expect(page).to have_content "Monthly"
+        expect(page).to have_no_text "Is Housing Benefit claimed at the home the client lives in?"
+        expect(page).to have_text "Housing Benefit"
+        expect(page).to have_text "12.67"
+        expect(page).to have_text "Monthly"
       end
     end
 
@@ -103,9 +103,9 @@ RSpec.describe "housing_costs", :calls_cfe_early_returns_not_ineligible, type: :
       end
 
       it "shows the conditional reveal answer" do
-        expect(page).to have_content "Is Housing Benefit claimed at the home the client lives in?"
+        expect(page).to have_text "Is Housing Benefit claimed at the home the client lives in?"
         # want to check that 'Housing Benefit: Not Applicable' isn't shown but housing benefit is shown above
-        expect(page).not_to have_content "Not applicable"
+        expect(page).to have_no_text "Not applicable"
       end
     end
   end

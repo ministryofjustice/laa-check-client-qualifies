@@ -28,7 +28,7 @@ RSpec.describe "checks/check_answers.html.slim", :embedded_only, ccq_mode: :embe
     fragment = Nokogiri::HTML.fragment(rendered)
 
     expect(page_text).to include("What age is your client?18 to 59")
-    expect(fragment).not_to have_css('a.change-link[aria-label="Change Client age"]')
+    expect(fragment).to have_no_css('a.change-link[aria-label="Change Client age"]')
   end
 
   it "shows prefilled case details without change links" do
@@ -36,10 +36,10 @@ RSpec.describe "checks/check_answers.html.slim", :embedded_only, ccq_mode: :embe
 
     expect(page_text).to include("What level of help does your client need?Civil controlled work or family mediation")
     expect(page_text).to include("Is this an immigration or asylum matter?No")
-    expect(fragment).not_to have_css('a.change-link[aria-label="Change Level of help your client needs"]')
-    expect(fragment).not_to have_css('a.inline-change-link[aria-label="Change Level of help your client needs"]')
-    expect(fragment).not_to have_css('a.change-link[aria-label="Change Matter type"]')
-    expect(fragment).not_to have_css('a.inline-change-link[aria-label="Change Matter type"]')
+    expect(fragment).to have_no_css('a.change-link[aria-label="Change Level of help your client needs"]')
+    expect(fragment).to have_no_css('a.inline-change-link[aria-label="Change Level of help your client needs"]')
+    expect(fragment).to have_no_css('a.change-link[aria-label="Change Matter type"]')
+    expect(fragment).to have_no_css('a.inline-change-link[aria-label="Change Matter type"]')
     expect(fragment).to have_css('a.change-link[aria-label="Change Partner and passporting"]')
   end
 
@@ -61,7 +61,7 @@ RSpec.describe "checks/check_answers.html.slim", :embedded_only, ccq_mode: :embe
       fragment = Nokogiri::HTML.fragment(rendered)
 
       expect(page_text).to include("Is the work controlled legal representation (CLR)?No")
-      expect(fragment).not_to have_css('a.inline-change-link[aria-label="Change controlled legal representation"]')
+      expect(fragment).to have_no_css('a.inline-change-link[aria-label="Change controlled legal representation"]')
     end
 
     context "when a previous answer is yes" do
@@ -71,7 +71,7 @@ RSpec.describe "checks/check_answers.html.slim", :embedded_only, ccq_mode: :embe
         fragment = Nokogiri::HTML.fragment(rendered)
 
         expect(page_text).to include("Is the work controlled legal representation (CLR)?Yes")
-        expect(fragment).not_to have_css('a.inline-change-link[aria-label="Change controlled legal representation"]')
+        expect(fragment).to have_no_css('a.inline-change-link[aria-label="Change controlled legal representation"]')
       end
     end
   end

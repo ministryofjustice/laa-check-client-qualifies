@@ -12,12 +12,12 @@ RSpec.describe "partner_income", type: :feature do
   end
 
   it "has no annual option" do
-    expect(page).not_to have_content annual_option
+    expect(page).to have_no_text annual_option
   end
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content "Enter the income before any deductions"
+    expect(page).to have_text "Enter the income before any deductions"
   end
 
   it "validates gross pay exceeds deductions" do
@@ -27,7 +27,7 @@ RSpec.describe "partner_income", type: :feature do
     fill_in "income_model[items][1][income_tax]", with: "1"
     fill_in "income_model[items][1][national_insurance]", with: "1"
     click_on "Save and continue"
-    expect(page).to have_content "Income before any deductions must be more than income tax and National Insurance combined"
+    expect(page).to have_text "Income before any deductions must be more than income tax and National Insurance combined"
   end
 
   it "saves what I enter to the session" do
@@ -48,7 +48,7 @@ RSpec.describe "partner_income", type: :feature do
     let(:level_of_help) { "certificated" }
 
     it "has an annual option" do
-      expect(page).to have_content annual_option
+      expect(page).to have_text annual_option
     end
 
     it "saves what I enter to the session" do

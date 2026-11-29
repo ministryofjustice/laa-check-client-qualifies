@@ -10,7 +10,7 @@ RSpec.describe "immigration_or_asylum_type", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content "Select what type of immigration or asylum matter this is"
+    expect(page).to have_text "Select what type of immigration or asylum matter this is"
   end
 
   it "stores the chosen value in the session" do

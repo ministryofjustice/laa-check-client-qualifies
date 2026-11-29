@@ -153,10 +153,10 @@ RSpec.describe "Self-employed flow", type: :feature do
       it "shows appropriate monthly income data on the results page" do
         click_on "Submit"
 
-        expect(page).to have_content "Client's monthly income\nAll figures have been converted into a monthly amount.\nEmployment income\n£1,733.33"
-        expect(page).to have_content "Income tax\n£216.67"
-        expect(page).to have_content "National Insurance\n£86.67"
-        expect(page).to have_content "Employment expenses\nA fixed allowance if your client gets a salary or wage\n£45.00"
+        expect(page).to have_text "Client's monthly income\nAll figures have been converted into a monthly amount.\nEmployment income\n£1,733.33"
+        expect(page).to have_text "Income tax\n£216.67"
+        expect(page).to have_text "National Insurance\n£86.67"
+        expect(page).to have_text "Employment expenses\nA fixed allowance if your client gets a salary or wage\n£45.00"
       end
     end
 
@@ -166,10 +166,10 @@ RSpec.describe "Self-employed flow", type: :feature do
       it "shows appropriate monthly income data on the results page" do
         click_on "Submit"
 
-        expect(page).to have_content "Client's monthly income\nAll figures have been converted into a monthly amount.\nEmployment income\n£758.33"
-        expect(page).to have_content "Income tax\n£43.33"
-        expect(page).to have_content "National Insurance\n£21.67"
-        expect(page).to have_content "Employment expenses\nA fixed allowance if your client gets a salary or wage\n£0.00"
+        expect(page).to have_text "Client's monthly income\nAll figures have been converted into a monthly amount.\nEmployment income\n£758.33"
+        expect(page).to have_text "Income tax\n£43.33"
+        expect(page).to have_text "National Insurance\n£21.67"
+        expect(page).to have_text "Employment expenses\nA fixed allowance if your client gets a salary or wage\n£0.00"
       end
     end
 
@@ -179,10 +179,10 @@ RSpec.describe "Self-employed flow", type: :feature do
       it "shows appropriate monthly income data on the results page" do
         click_on "Submit"
 
-        expect(page).to have_content "Partner's monthly income\nAll figures have been converted into a monthly amount.\nEmployment income\n£1,250.00"
-        expect(page).to have_content "Income tax\n£100.00"
-        expect(page).to have_content "National Insurance\n£67.00"
-        expect(page).to have_content "Employment expenses\nA fixed allowance if the partner gets a salary or wage\n£0.00"
+        expect(page).to have_text "Partner's monthly income\nAll figures have been converted into a monthly amount.\nEmployment income\n£1,250.00"
+        expect(page).to have_text "Income tax\n£100.00"
+        expect(page).to have_text "National Insurance\n£67.00"
+        expect(page).to have_text "Employment expenses\nA fixed allowance if the partner gets a salary or wage\n£0.00"
       end
     end
   end

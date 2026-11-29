@@ -61,7 +61,7 @@ RSpec.describe "Number fields" do
       it "allows me to proceed if I enter '#{value}' as a value" do
         fill_in "dependant-details-form-child-dependants-count-field", with: value
         click_on "Save and continue"
-        expect(page).not_to have_content(dependant_details_header)
+        expect(page).to have_no_text(dependant_details_header)
       end
     end
 
@@ -69,7 +69,7 @@ RSpec.describe "Number fields" do
       it "does not allow me to proceed if I enter '#{value}' as a value" do
         fill_in "dependant-details-form-child-dependants-count-field", with: value
         click_on "Save and continue"
-        expect(page).to have_content(dependant_details_header)
+        expect(page).to have_text(dependant_details_header)
         expect(page).to have_css(".govuk-error-summary__list")
       end
     end
@@ -102,7 +102,7 @@ RSpec.describe "Number fields" do
         fill_in "outgoings_form[maintenance_payments_conditional_value]", with: pair[:input]
         click_on "Save and continue"
         expect(session_contents["maintenance_payments_conditional_value"]).to eq pair[:stored]
-        expect(page).not_to have_css(".govuk-error-summary__list")
+        expect(page).to have_no_css(".govuk-error-summary__list")
         visit form_path(:outgoings, "foo")
         expect(page).to have_field("outgoings_form[maintenance_payments_conditional_value]", with: pair[:output])
       end

@@ -40,11 +40,11 @@ RSpec.describe "Asylum support checks", type: :feature do
   context "when hitting the API", :end2end do
     it "renders content" do
       click_on "Submit"
-      expect(page).to have_content("Your client is likely to qualify for civil legal aid, for certificated work")
-      expect(page).to have_content("You told us your client is in receipt of Section 4 or Section 95 Asylum Support")
-      expect(page).not_to have_content("Income calculation")
-      expect(page).not_to have_content("Outgoings calculation")
-      expect(page).not_to have_content("Capital calculation")
+      expect(page).to have_text("Your client is likely to qualify for civil legal aid, for certificated work")
+      expect(page).to have_text("You told us your client is in receipt of Section 4 or Section 95 Asylum Support")
+      expect(page).to have_no_text("Income calculation")
+      expect(page).to have_no_text("Outgoings calculation")
+      expect(page).to have_no_text("Capital calculation")
     end
   end
 end

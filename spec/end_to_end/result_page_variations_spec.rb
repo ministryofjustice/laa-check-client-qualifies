@@ -18,7 +18,7 @@ RSpec.describe "Results page variations", :end2end, type: :feature do
                  "Total monthly income£2,700.00Monthly income upper limit£2,657.00",
                  "Your client’s total monthly income exceeds the upper limit. This means they do not qualify for legal aid"]
 
-    key_lines.each { expect(page).to have_content _1 }
+    key_lines.each { expect(page).to have_text _1 }
   end
 
   it "requests income and capital contributions when appropriate" do
@@ -46,7 +46,7 @@ RSpec.describe "Results page variations", :end2end, type: :feature do
                  "Investments and valuables\n£4,000.00",
                  "Total assessed disposable capital£4,000.00Disposable capital upper limit£8,000.00"]
 
-    key_lines.each { expect(page).to have_content _1 }
+    key_lines.each { expect(page).to have_text _1 }
   end
 
   it "disregards SMOD capital" do
@@ -61,7 +61,7 @@ RSpec.describe "Results page variations", :end2end, type: :feature do
                  "Disputed asset disregard\nEqual to the assessed value of all assets marked as disputed and capped at £100,000\n-£40,000.00",
                  "Total assessed disposable capital£0.00"]
 
-    key_lines.each { expect(page).to have_content _1 }
+    key_lines.each { expect(page).to have_text _1 }
   end
 
   it "disregards capital when the client is over 60" do
@@ -78,7 +78,7 @@ RSpec.describe "Results page variations", :end2end, type: :feature do
                  "60 or over disregard (also known as pensioner disregard)\nApplied to total capital up to a maximum of £100,000\n-£100,000.00",
                  "Total assessed disposable capital£2,000.00"]
 
-    key_lines.each { expect(page).to have_content _1 }
+    key_lines.each { expect(page).to have_text _1 }
   end
 
   context "when early ineligible on gross_income", :stub_cfe_calls_with_webmock do
@@ -96,14 +96,14 @@ RSpec.describe "Results page variations", :end2end, type: :feature do
       fill_in_forms_until(:other_income)
       fill_in_other_income_screen_with_friends_and_family
       confirm_screen(:outgoings)
-      expect(page).to have_content("Gross monthly income limit exceeded")
+      expect(page).to have_text("Gross monthly income limit exceeded")
       click_on "Go to results page"
 
       key_lines = ["Your client is not likely to qualify financially for civil legal aid based on the information you entered",
                    "Disposable monthly income\nNot assessed\nThis was not assessed because it would not change the overall result",
                    "Disposable capital\nNot assessed\nThis was not assessed because it would not change the overall result"]
 
-      key_lines.each { expect(page).to have_content _1 }
+      key_lines.each { expect(page).to have_text _1 }
     end
   end
 end

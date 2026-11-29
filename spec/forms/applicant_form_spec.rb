@@ -32,15 +32,15 @@ RSpec.describe "applicant", type: :feature do
   end
 
   it "shows help text about prisons" do
-    expect(page).to have_content "for example one of them is in prison"
-    expect(page).to have_content "Prisoners (PDF, 1,046KB)"
+    expect(page).to have_text "for example one of them is in prison"
+    expect(page).to have_text "Prisoners (PDF, 1,046KB)"
   end
 
   context "when the level of help is controlled" do
     let(:level_of_help) { "controlled" }
 
     it "does not show guidance link" do
-      expect(page).not_to have_content "Prisoners (PDF, 1,046KB)"
+      expect(page).to have_no_text "Prisoners (PDF, 1,046KB)"
     end
   end
 end

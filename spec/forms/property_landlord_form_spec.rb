@@ -20,8 +20,8 @@ RSpec.describe "property_landlord", :calls_cfe_early_returns_not_ineligible, typ
 
     it "shows an error message if no value is entered" do
       click_on "Save and continue"
-      expect(page).to have_content title
-      expect(page).to have_content "Select yes if the landlord is the only other joint-owner"
+      expect(page).to have_text title
+      expect(page).to have_text "Select yes if the landlord is the only other joint-owner"
     end
 
     it "stores the chosen value in the session" do
@@ -51,8 +51,8 @@ RSpec.describe "property_landlord", :calls_cfe_early_returns_not_ineligible, typ
 
     it "shows an error message if no value is entered" do
       click_on "Save and continue"
-      expect(page).to have_content title
-      expect(page).to have_content "Select yes if the landlord is the only other joint-owner"
+      expect(page).to have_text title
+      expect(page).to have_text "Select yes if the landlord is the only other joint-owner"
     end
 
     it "stores the chosen value in the session" do
@@ -78,8 +78,8 @@ RSpec.describe "property_landlord", :calls_cfe_early_returns_not_ineligible, typ
 
     it "shows an error message if no value is entered" do
       click_on "Save and continue"
-      expect(page).to have_content title
-      expect(page).to have_content "Select yes if the landlord is the only other joint-owner"
+      expect(page).to have_text title
+      expect(page).to have_text "Select yes if the landlord is the only other joint-owner"
     end
 
     it "stores the chosen value in the session" do
