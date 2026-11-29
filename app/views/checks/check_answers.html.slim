@@ -1,5 +1,5 @@
 - content_for :page_title
-  - if rcw_embedded_layout?
+  - if embedded?
     = t(".page_title")
   - else
     = t(".heading")

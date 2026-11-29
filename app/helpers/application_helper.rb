@@ -7,9 +7,7 @@ module ApplicationHelper
     check_step_path(step_url_fragment: step_url_fragment_from_step(step), assessment_code:, anchor:, begin_editing:)
   end
 
-  def rcw_embedded_layout?
-    ModeConfig.embedded? && ModeConfig.embedded_layout == "rcw/application"
-  end
+  delegate :embedded?, to: :ModeConfig
 
   def start_button_label(button_label)
     "#{t(".#{button_label}")} ".html_safe << content_tag(:svg,
