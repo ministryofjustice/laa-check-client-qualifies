@@ -27,3 +27,8 @@
 // NOTE: suggestions input component not yet part of GOV.UK frontend
 // https://github.com/alphagov/govuk-frontend/pull/2453
 @forward "suggestions";
+
+.rcw-header__username {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
