@@ -1,4 +1,4 @@
-class RcwHeaderComponent < MojComponent::HeaderComponent
+class EmbeddedHeaderComponent < MojComponent::HeaderComponent
   def initialize(header_username: nil, **options)
     @header_username = header_username
     super(**options)
@@ -10,7 +10,7 @@ class RcwHeaderComponent < MojComponent::HeaderComponent
 
     username_item = helpers.tag.li(
       @header_username,
-      class: "moj-header__navigation-item rcw-header__username",
+      class: "moj-header__navigation-item embedded-header__username",
     )
     [username_item, *items]
   end

@@ -71,7 +71,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
     expect(store.read_header_username).to eq("provider.one@example.test")
   end
 
-  context "with the RCW layout" do
+  context "with a host layout that renders account metadata" do
     before do
       I18n.backend.store_translations(:en, layouts: { rcw: { service: { homepage_url: "/" } } })
       allow(ModeConfig).to receive(:embedded_layout).and_return("rcw/application")
@@ -90,8 +90,8 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
         get question_path, headers: { "Cookie" => "service.sid=#{session_id}" }
 
         header = Nokogiri::HTML(response.body).at_css(".moj-header")
-        expect(header.at_css(".rcw-header__username")&.text).to eq(username)
-        expect(header.css(".rcw-header__username a")).to be_empty
+        expect(header.at_css(".embedded-header__username")&.text).to eq(username)
+        expect(header.css(".embedded-header__username a")).to be_empty
         expect(header.text).not_to include(other_username, "client.one@example.test")
         expect(header.css("a").map(&:text)).to include("Sign out")
         expect(store.read.to_json).not_to include(username)
@@ -108,7 +108,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
 
         open_question("user-a")
 
-        item = Nokogiri::HTML(response.body).at_css(".rcw-header__username")
+        item = Nokogiri::HTML(response.body).at_css(".embedded-header__username")
         expect(item.text).to eq(username)
         expect(item.element_children).to be_empty
       end
@@ -124,7 +124,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
 
         open_question("user-a")
 
-        expect(Nokogiri::HTML(response.body).css(".rcw-header__username")).to be_empty
+        expect(Nokogiri::HTML(response.body).css(".embedded-header__username")).to be_empty
         expect(store.read_header_username).to be_nil
       end
     end
@@ -144,7 +144,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
       expect(response).to redirect_to("/cases/#{resource_id}/eligibility/check-answers")
       get question_path, headers: { "Cookie" => "service.sid=user-a" }
 
-      expect(Nokogiri::HTML(response.body).at_css(".rcw-header__username").text).to eq("provider.two@example.test")
+      expect(Nokogiri::HTML(response.body).at_css(".embedded-header__username").text).to eq("provider.two@example.test")
       expect(response.body).not_to include("provider.one@example.test")
     end
 
@@ -158,7 +158,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
 
         expect(response).to have_http_status(status)
         expect(response.body).not_to include("provider.one@example.test")
-        expect(Nokogiri::HTML(response.body).css(".rcw-header__username")).to be_empty
+        expect(Nokogiri::HTML(response.body).css(".embedded-header__username")).to be_empty
       end
     end
 

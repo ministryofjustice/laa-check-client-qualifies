@@ -79,37 +79,36 @@ RSpec.describe EmbeddedBaseController, ccq_mode: :embedded, type: :controller do
     end
   end
 
-  describe "#rcw_header_username", :embedded_only do
+  describe "#embedded_header_username", :embedded_only do
     let(:username) { "provider.one@example.test" }
 
     before do
-      allow(ModeConfig).to receive(:embedded_layout).and_return("rcw/application")
       allow(controller).to receive(:response).and_return(instance_double(ActionDispatch::Response, status: 200))
       allow(journey_store).to receive(:read_header_username).and_return(username)
     end
 
     it "is available to the rendered view" do
-      expect(described_class._helper_methods).to include(:rcw_header_username)
+      expect(described_class._helper_methods).to include(:embedded_header_username)
     end
 
     it "reads only separate display metadata" do
       expect(journey_store).not_to receive(:read)
 
-      expect(controller.send(:rcw_header_username)).to eq(username)
+      expect(controller.send(:embedded_header_username)).to eq(username)
     end
 
-    it "omits the label for a different embedded layout" do
-      allow(ModeConfig).to receive(:embedded_layout).and_return("application")
+    it "reads display metadata for any embedded layout" do
+      allow(ModeConfig).to receive(:embedded_layout).and_return("custom/application")
 
-      expect(controller.send(:rcw_header_username)).to be_nil
-      expect(journey_store).not_to have_received(:read_header_username)
+      expect(controller.send(:embedded_header_username)).to eq(username)
+      expect(journey_store).to have_received(:read_header_username)
     end
 
     it "omits cached identity on authentication, authorisation and service error pages" do
       [401, 403, 503].each do |status|
         allow(controller).to receive(:response).and_return(instance_double(ActionDispatch::Response, status:))
 
-        expect(controller.send(:rcw_header_username)).to be_nil
+        expect(controller.send(:embedded_header_username)).to be_nil
       end
 
       expect(journey_store).not_to have_received(:read_header_username)
@@ -118,19 +117,19 @@ RSpec.describe EmbeddedBaseController, ccq_mode: :embedded, type: :controller do
     it "omits absent display metadata" do
       allow(journey_store).to receive(:read_header_username).and_return(nil)
 
-      expect(controller.send(:rcw_header_username)).to be_nil
+      expect(controller.send(:embedded_header_username)).to be_nil
     end
 
     it "omits the label when the host session cookie is missing" do
       allow(journey_store).to receive(:read_header_username).and_raise(JourneyDataStore::KeyNotFound)
 
-      expect(controller.send(:rcw_header_username)).to be_nil
+      expect(controller.send(:embedded_header_username)).to be_nil
     end
 
     it "does not hide unexpected cache failures" do
       allow(journey_store).to receive(:read_header_username).and_raise(StandardError, "cache failure")
 
-      expect { controller.send(:rcw_header_username) }.to raise_error(StandardError, "cache failure")
+      expect { controller.send(:embedded_header_username) }.to raise_error(StandardError, "cache failure")
     end
   end
 
