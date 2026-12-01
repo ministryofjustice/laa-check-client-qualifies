@@ -45,9 +45,9 @@ Rails.application.routes.draw do
     root to: "status#index"
 
     # Targets of EmbeddedExceptionsApp
-    match "/404", to: "embedded_errors#not_found", via: :all
-    match "/422", to: "embedded_errors#unprocessable_content", via: :all
-    match "/500", to: "embedded_errors#internal_server_error", via: :all
+    get "/404", to: "embedded_errors#not_found"
+    get "/422", to: "embedded_errors#unprocessable_content"
+    get "/500", to: "embedded_errors#internal_server_error"
   end
 
   if ModeConfig.standalone?

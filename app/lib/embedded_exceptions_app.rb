@@ -8,7 +8,9 @@ class EmbeddedExceptionsApp
   end
 
   def call(env)
-    response = @routes.call(env)
+    # Failed PUT/POST requests arrive with their original method. Rendering an error page is
+    # read-only, so route it as a GET, which also keeps forgery verification out of the error path.
+    response = @routes.call(env.merge("REQUEST_METHOD" => "GET"))
     return @fallback.call(env) if response[1]["X-Cascade"] == "pass"
 
     response

@@ -1,9 +1,6 @@
 # Rendered by EmbeddedExceptionsApp for Rails' generic 404/422/500 responses,
 # so that they use the configured embedded layout rather than the static public pages.
 class EmbeddedErrorsController < EmbeddedBaseController
-  # Rails routes failed PUT/POST requests here too
-  skip_forgery_protection
-
   def not_found
     render "embedded_errors/not_found", status: :not_found
   end

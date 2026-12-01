@@ -65,11 +65,29 @@ RSpec.describe "Embedded generic error pages", :embedded_only, ccq_mode: :embedd
       expect(response.body).not_to include("Check if your client qualifies for legal aid")
     end
 
-    it "renders errors raised by a PUT without a forgery error" do
-      put "/cases/#{resource_id}/eligibility/about-client8484", env: exception_env
+    context "with forgery protection enabled" do
+      around do |example|
+        original = ActionController::Base.allow_forgery_protection
+        ActionController::Base.allow_forgery_protection = true
+        example.run
+      ensure
+        ActionController::Base.allow_forgery_protection = original
+      end
 
-      expect(response).to have_http_status(:internal_server_error)
-      expect(document.at_css("h1").text).to eq("Sorry, there is a problem with the service")
+      it "renders the page for a PUT with an invalid token" do
+        put "/cases/#{resource_id}/eligibility/about-client8484", params: { authenticity_token: "invalid" }, env: exception_env
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(document.at_css("h1").text).to eq("Sorry, there is a problem with the service")
+        expect(document.at_css(".moj-header")).to be_present
+      end
+
+      it "renders the 422 page for a POST with an invalid token" do
+        post "/cases/#{resource_id}/eligibility/check-result", params: { authenticity_token: "invalid" }, env: exception_env
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(document.at_css(".moj-header")).to be_present
+      end
     end
 
     it "does not expose the exception details" do
