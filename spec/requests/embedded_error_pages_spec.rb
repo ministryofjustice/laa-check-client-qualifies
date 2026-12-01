@@ -37,8 +37,10 @@ RSpec.describe "Embedded generic error pages", :embedded_only, ccq_mode: :embedd
       expect(document.at_css("title").text).to eq("Page not found - Record controlled work - GOV.UK")
     end
 
-    it "renders the RCW-branded service problem page for an unknown question path" do
-      get_with_exceptions "/cases/#{resource_id}/eligibility/about-client8484"
+    it "renders the RCW-branded service problem page for an unexpected error" do
+      allow(client).to receive(:load).and_raise(RuntimeError, "Synthetic failure")
+
+      get_with_exceptions "/cases/#{resource_id}/eligibility"
 
       expect(response).to have_http_status(:internal_server_error)
       expect(document.at_css("h1").text).to eq("Sorry, there is a problem with the service")
@@ -75,7 +77,7 @@ RSpec.describe "Embedded generic error pages", :embedded_only, ccq_mode: :embedd
       end
 
       it "renders the page for a PUT with an invalid token" do
-        put "/cases/#{resource_id}/eligibility/about-client8484", params: { authenticity_token: "invalid" }, env: exception_env
+        put "/cases/#{resource_id}/eligibility/client-age-group", params: { authenticity_token: "invalid" }, env: exception_env
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(document.at_css("h1").text).to eq("Sorry, there is a problem with the service")
