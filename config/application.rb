@@ -58,6 +58,10 @@ module LaaEstimateFinancialEligibilityForLegalAid
     Rails.autoloaders.main.ignore(overrides)
     Rails.application.config.assets.prefix = "/ccq/assets"
 
+    if ModeConfig.embedded?
+      config.exceptions_app = ->(env) { EmbeddedExceptionsApp.new(Rails.application.routes).call(env) }
+    end
+
     config.to_prepare do
       Dir.glob("#{overrides}/**/*_override.rb").sort.each do |override|
         load override
