@@ -111,15 +111,11 @@ Rails.application.routes.draw do
       post "check-result/:step", to: "embedded_results#early_result_redirect", as: :early_result_redirect
       post "complete", to: "embedded_results#complete", as: :embedded_complete
       get "cannot-use-service/:step", to: "embedded_cannot_use_service#show", as: :cannot_use_service
-      # Unknown question fragments don't match, so they 404 rather than raising in the controller
-      known_step = ->(request) { Flow::Handler.step_from_url_fragment(request.path_parameters[:step_url_fragment]).present? }
-      constraints(known_step) do
-        constraints KnownStepConstraint do
-          get ":step_url_fragment", to: "embedded_forms#show", as: :step
-          put ":step_url_fragment", to: "embedded_forms#update"
-          get ":step_url_fragment/check", to: "embedded_change_answers#show", as: :check_step
-          put ":step_url_fragment/check", to: "embedded_change_answers#update"
-        end
+      constraints KnownStepConstraint do
+        get ":step_url_fragment", to: "embedded_forms#show", as: :step
+        put ":step_url_fragment", to: "embedded_forms#update"
+        get ":step_url_fragment/check", to: "embedded_change_answers#show", as: :check_step
+        put ":step_url_fragment/check", to: "embedded_change_answers#update"
       end
     end
   end
