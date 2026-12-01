@@ -37,6 +37,40 @@ RSpec.describe "Embedded generic error pages", :embedded_only, ccq_mode: :embedd
       expect(document.at_css("title").text).to eq("Page not found - Record controlled work - GOV.UK")
     end
 
+    it "renders the RCW-branded not found page for an unknown question" do
+      get_with_exceptions "/cases/#{resource_id}/eligibility/about-client8484"
+
+      expect(response).to have_http_status(:not_found)
+      expect(document.at_css("h1").text).to eq("Page not found")
+      expect(document.at_css("title").text).to eq("Page not found - Record controlled work - GOV.UK")
+    end
+
+    it "renders the not found page for an unknown question when changing answers" do
+      get_with_exceptions "/cases/#{resource_id}/eligibility/about-client8484/check"
+
+      expect(response).to have_http_status(:not_found)
+      expect(document.at_css("h1").text).to eq("Page not found")
+    end
+
+    it "renders the not found page for a PUT to an unknown question" do
+      put "/cases/#{resource_id}/eligibility/about-client8484", env: exception_env
+
+      expect(response).to have_http_status(:not_found)
+      expect(document.at_css("h1").text).to eq("Page not found")
+    end
+
+    it "renders the not found page for an unknown question without touching the journey store" do
+      get_with_exceptions "/cases/#{resource_id}/eligibility/about-client8484"
+
+      expect(store).not_to have_received(:read)
+    end
+
+    it "still routes a known question" do
+      get "/cases/#{resource_id}/eligibility/client-age-group"
+
+      expect(response).not_to have_http_status(:not_found)
+    end
+
     it "renders the RCW-branded service problem page for an unexpected error" do
       allow(client).to receive(:load).and_raise(RuntimeError, "Synthetic failure")
 
