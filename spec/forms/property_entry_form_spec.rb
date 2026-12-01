@@ -55,21 +55,21 @@ RSpec.describe "property_entry", :calls_cfe_early_returns_not_ineligible, type: 
   end
 
   it "shows SMOD checkbox" do
-    expect(page).to have_content(I18n.t("generic.dispute"))
+    expect(page).to have_text(I18n.t("generic.dispute"))
   end
 
   context "when this is an upper tribunal matter" do
     let(:immigration_or_asylum) { true }
 
     it "shows no SMOD checkbox" do
-      expect(page).not_to have_content(I18n.t("generic.dispute"))
+      expect(page).to have_no_text(I18n.t("generic.dispute"))
     end
   end
 
   context "when MTR accelerated takes effect" do
     context "when single" do
       it "shows new content" do
-        expect(page).to have_content("The home your client usually lives in")
+        expect(page).to have_text("The home your client usually lives in")
       end
     end
 
@@ -78,7 +78,7 @@ RSpec.describe "property_entry", :calls_cfe_early_returns_not_ineligible, type: 
 
       context "with MTR accelerated" do
         it "shows new content" do
-          expect(page).to have_content("Your client or their partner’s name must be on the property deeds, lease, freehold or mortgage.")
+          expect(page).to have_text("Your client or their partner’s name must be on the property deeds, lease, freehold or mortgage.")
         end
       end
     end
@@ -90,8 +90,8 @@ RSpec.describe "property_entry", :calls_cfe_early_returns_not_ineligible, type: 
 
       context "with MTR accelerated" do
         it "shows new content" do
-          expect(page).to have_content("Does your client own the home the client usually lives in?")
-          expect(page).to have_content("Home client lives in equity")
+          expect(page).to have_text("Does your client own the home the client usually lives in?")
+          expect(page).to have_text("Home client lives in equity")
         end
       end
     end

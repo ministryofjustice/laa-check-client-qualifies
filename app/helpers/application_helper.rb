@@ -7,6 +7,8 @@ module ApplicationHelper
     check_step_path(step_url_fragment: step_url_fragment_from_step(step), assessment_code:, anchor:, begin_editing:)
   end
 
+  delegate :embedded?, to: :ModeConfig
+
   def start_button_label(button_label)
     "#{t(".#{button_label}")} ".html_safe << content_tag(:svg,
                                                          content_tag(:path, "", fill: "currentColor", d: "M0 0h13l20 20-20 20H0l20-20z"),

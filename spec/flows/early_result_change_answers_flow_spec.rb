@@ -31,7 +31,7 @@ RSpec.describe "Change answers after early result", type: :feature do
       within "#table-employment_status" do
         click_on "Change"
       end
-      expect(page).not_to have_content("Gross monthly income limit exceeded")
+      expect(page).to have_no_text("Gross monthly income limit exceeded")
       fill_in_employment_status_screen(choice: "Unemployed")
       confirm_screen("check_answers")
     end
@@ -71,7 +71,7 @@ RSpec.describe "Change answers after early result", type: :feature do
       click_on "Submit"
       expect(page).to have_current_path(/\A\/check-result/)
       # check that result isn't 'your answers have been deleted'
-      expect(page).to have_content "Your client's key eligibility totals"
+      expect(page).to have_text "Your client's key eligibility totals"
     end
   end
 
@@ -94,7 +94,7 @@ RSpec.describe "Change answers after early result", type: :feature do
       end
       fill_in_income_screen(gross: "3000", frequency: "Every month")
       confirm_screen("check_answers")
-      expect(page).not_to have_content("Gross monthly income limit exceeded")
+      expect(page).to have_no_text("Gross monthly income limit exceeded")
     end
   end
 end

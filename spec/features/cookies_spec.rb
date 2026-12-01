@@ -6,19 +6,19 @@ RSpec.describe "Cookies" do
   context "when cookie choices are not made" do
     scenario "I accept cookies via the banner" do
       visit root_path
-      expect(page).to have_content cookie_banner_text
+      expect(page).to have_text cookie_banner_text
       click_on "Accept additional cookies"
-      expect(page).to have_content "You’ve accepted additional cookies"
+      expect(page).to have_text "You’ve accepted additional cookies"
       click_on "Hide"
-      expect(page).not_to have_content "You’ve accepted additional cookies"
+      expect(page).to have_no_text "You’ve accepted additional cookies"
     end
 
     scenario "I reject cookies via the banner" do
       visit root_path
       click_on "Reject additional cookies"
-      expect(page).to have_content "You’ve rejected additional cookies"
+      expect(page).to have_text "You’ve rejected additional cookies"
       click_on "Hide"
-      expect(page).not_to have_content "You’ve rejected additional cookies"
+      expect(page).to have_no_text "You’ve rejected additional cookies"
     end
   end
 
@@ -30,7 +30,8 @@ RSpec.describe "Cookies" do
 
     scenario "I do not see the banner" do
       visit root_path
-      expect(page).not_to have_content cookie_banner_text
+      expect(page).to have_link "Start now"
+      expect(page).to have_no_text cookie_banner_text
     end
   end
 end

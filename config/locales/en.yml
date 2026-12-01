@@ -1114,6 +1114,7 @@ en:
           text: Housing costs (PDF, 599KB)
           link: "{%page_url}"
     shared_ownership_housing_costs:
+      page_title: Shared ownership housing costs
       heading: Housing costs
       heading_hint:
         - "Enter the housing costs for the shared ownership scheme home your client lives in."
@@ -1197,6 +1198,7 @@ en:
     partner_benefits:
       legend: Does the partner get any benefits?
     partner_benefit_details:
+      page_title: Add partner benefit details
       heading: Add benefit details
       select_frequency: When does the partner normally get this benefit?
       paragraph1_controlled_html: "Add details of any benefits the partner gets. <a href='%{page_url}' target='_blank' rel='noreferrer noopener'>Check the guidance (PDF, 599KB)</a> to find out which benefits you do not need to tell us about for this question, for example:"
@@ -1566,6 +1568,7 @@ en:
   checks:
     check_answers:
       heading: Check your answers
+      page_title: Check your eligibility answers
       change: Change
       change_aria_label:
         client_age: Change Client age
@@ -1897,6 +1900,7 @@ en:
     capital_table:
       not_assessed: This was not assessed because it would not change the overall result.
     show:
+      page_title: Eligibility result
       likely_to_qualify: Your client is likely to qualify for civil legal aid, for certificated work
       not_likely_to_qualify: Your client is not likely to qualify for civil legal aid, for certificated work
       eligible_intro_paragraphs_html:
@@ -2592,14 +2596,17 @@ en:
     edit:
       value: Override value
   service_unavailable:
+    page_title: Eligibility check unavailable
     answers_deleted: Your answers have been deleted
     paragraph_1: We have deleted your answers. This is because the service became unavailable while you were using it and the answers you gave cannot be saved.
     paragraph_2: Please try again later.
   access_denied:
+    page_title: You cannot access this eligibility check
     title: You cannot access this page
     paragraph_1: We have deleted your answers. This is because the service became unavailable while you were using it and the answers you gave cannot be saved.
     paragraph_2: Please try again later.
   session_expired:
+    page_title: Eligibility check session expired
     title: Your answers have been deleted
     paragraph_1: We have deleted your answers. This is because your session expired due to inactivity and the answers you gave cannot be saved.
     paragraph_2: You will need to start again.

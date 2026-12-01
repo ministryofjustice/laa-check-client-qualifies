@@ -21,7 +21,7 @@ RSpec.describe "shared_ownership_housing_costs", :calls_cfe_early_returns_not_in
     choose "Every 2 weeks", name: "shared_ownership_housing_costs_form[combined_frequency]"
     click_on "Save and continue"
     expect(page).to have_css(".govuk-error-summary__list")
-    expect(page).to have_content("Select yes if your client gets Housing Benefit for this home")
+    expect(page).to have_text("Select yes if your client gets Housing Benefit for this home")
   end
 
   it "stores my shared ownership housing payments responses in the session" do

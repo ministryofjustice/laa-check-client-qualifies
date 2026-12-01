@@ -11,6 +11,6 @@ RSpec.describe "shared ownership work flow", :stub_cfe_calls_with_webmock, type:
     fill_in_property_entry_screen
     confirm_screen(:additional_property)
     fill_in_forms_until(:check_answers)
-    expect(page).to have_content "Yes, through a shared ownership scheme"
+    expect(page).to have_text "Yes, through a shared ownership scheme"
   end
 end

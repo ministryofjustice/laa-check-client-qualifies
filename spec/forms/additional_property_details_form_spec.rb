@@ -30,7 +30,7 @@ RSpec.describe "additional_property_details", type: :feature do
     let(:partner_hint_text) { I18n.t("question_flow.additional_property_details.hint") }
 
     it "adds some relevant hint text" do
-      expect(page).to have_content partner_hint_text
+      expect(page).to have_text partner_hint_text
     end
   end
 
@@ -52,14 +52,14 @@ RSpec.describe "additional_property_details", type: :feature do
   end
 
   it "shows SMOD checkbox" do
-    expect(page).to have_content(I18n.t("generic.dispute"))
+    expect(page).to have_text(I18n.t("generic.dispute"))
   end
 
   context "when this is an upper tribunal matter" do
     let(:session) { { "level_of_help" => "controlled", "immigration_or_asylum" => true } }
 
     it "shows no SMOD checkbox" do
-      expect(page).not_to have_content(I18n.t("generic.dispute"))
+      expect(page).to have_no_text(I18n.t("generic.dispute"))
     end
   end
 end

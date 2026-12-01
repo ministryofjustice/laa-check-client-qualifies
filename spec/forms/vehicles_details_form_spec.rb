@@ -11,7 +11,7 @@ RSpec.describe "vehicles_details", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content "Enter the estimated value of the vehicle"
+    expect(page).to have_text "Enter the estimated value of the vehicle"
   end
 
   it "saves what I enter to the session" do
@@ -34,7 +34,7 @@ RSpec.describe "vehicles_details", type: :feature do
     let(:session_data) { { "level_of_help" => "controlled", "immigration_or_asylum" => true, "immigration_or_asylum_type" => "immigration_clr" } }
 
     it "does not show SMOD guidance" do
-      expect(page).not_to have_content "Subject matter of dispute (PDF, 918KB)"
+      expect(page).to have_no_text "Subject matter of dispute (PDF, 918KB)"
     end
   end
 end

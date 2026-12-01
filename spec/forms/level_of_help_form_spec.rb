@@ -11,8 +11,8 @@ RSpec.describe "level_of_help", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content level_of_help_header
-    expect(page).to have_content "Select the level of help your client needs"
+    expect(page).to have_text level_of_help_header
+    expect(page).to have_text "Select the level of help your client needs"
   end
 
   it "stores the chosen value in the session" do

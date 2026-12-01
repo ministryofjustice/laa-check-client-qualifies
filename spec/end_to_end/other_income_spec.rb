@@ -126,12 +126,12 @@ RSpec.describe "Other income", type: :feature do
       it "renders content" do
         submit_data_to_cfe
         click_on "Submit"
-        expect(page).to have_content("Financial help from friends and family\n£866.67")
-        expect(page).to have_content("Maintenance payments from a former partner\n£650.00")
-        expect(page).to have_content("Income from a property or lodger\n£0.00")
-        expect(page).to have_content("Pensions\n£0.00")
-        expect(page).to have_content("Student finance\n£0.00")
-        expect(page).to have_content("Other sources\n£166.67")
+        expect(page).to have_text("Financial help from friends and family\n£866.67")
+        expect(page).to have_text("Maintenance payments from a former partner\n£650.00")
+        expect(page).to have_text("Income from a property or lodger\n£0.00")
+        expect(page).to have_text("Pensions\n£0.00")
+        expect(page).to have_text("Student finance\n£0.00")
+        expect(page).to have_text("Other sources\n£166.67")
       end
     end
 
@@ -141,12 +141,12 @@ RSpec.describe "Other income", type: :feature do
       it "renders content" do
         submit_data_to_cfe
         click_on "Submit"
-        expect(page).to have_content("Financial help from friends and family\n£866.67")
-        expect(page).to have_content("Maintenance payments from a former partner\n£650.00")
-        expect(page).to have_content("Income from a property or lodger\n£0.00")
-        expect(page).to have_content("Pensions\n£0.00")
-        expect(page).to have_content("Student finance\n£8.33")
-        expect(page).to have_content("Other sources\n£500.00")
+        expect(page).to have_text("Financial help from friends and family\n£866.67")
+        expect(page).to have_text("Maintenance payments from a former partner\n£650.00")
+        expect(page).to have_text("Income from a property or lodger\n£0.00")
+        expect(page).to have_text("Pensions\n£0.00")
+        expect(page).to have_text("Student finance\n£8.33")
+        expect(page).to have_text("Other sources\n£500.00")
       end
     end
   end

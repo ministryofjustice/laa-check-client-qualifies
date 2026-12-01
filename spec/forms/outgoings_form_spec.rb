@@ -13,7 +13,7 @@ RSpec.describe "outgoings", type: :feature do
 
   context "when level of help is 'certificated'" do
     it "shows default guidance text" do
-      expect(page).to have_content "Determining outgoings"
+      expect(page).to have_text "Determining outgoings"
     end
   end
 
@@ -21,7 +21,7 @@ RSpec.describe "outgoings", type: :feature do
     let(:level_of_help) { "controlled" }
 
     it "shows alternative guidance" do
-      expect(page).to have_content "Determining disposable income"
+      expect(page).to have_text "Determining disposable income"
     end
   end
 
@@ -46,7 +46,7 @@ RSpec.describe "outgoings", type: :feature do
   end
 
   it "does not show childcare costs question" do
-    expect(page).not_to have_text(childcare_payments)
+    expect(page).to have_no_text(childcare_payments)
   end
 
   context "when client is eligible for childcare costs" do

@@ -1,5 +1,7 @@
 - content_for :page_title
-  - if @model.decision == "ineligible"
+  - if embedded?
+    = t(".page_title")
+  - elsif @model.decision == "ineligible"
     = t(@check.controlled? ? ".controlled_ineligible" : ".not_likely_to_qualify")
   - else
     = t(@check.controlled? ? ".controlled_qualifies" : ".likely_to_qualify")

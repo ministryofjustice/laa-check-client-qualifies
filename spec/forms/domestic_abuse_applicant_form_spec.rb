@@ -11,7 +11,7 @@ RSpec.describe "domestic_abuse_applicant", type: :feature do
 
   it "shows an error message if a radio button is not selected" do
     click_on "Save and continue"
-    expect(page).to have_content "Select if your client is an applicant in a domestic abuse case"
+    expect(page).to have_text "Select if your client is an applicant in a domestic abuse case"
   end
 
   it "stores the chosen value in the session" do

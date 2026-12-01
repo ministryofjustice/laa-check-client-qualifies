@@ -10,8 +10,8 @@ RSpec.describe "Cannot use service flow", :stub_cfe_calls_with_webmock, type: :f
       fill_in_property_screen(choice: "Yes, through a shared ownership scheme")
       fill_in_property_landlord_screen(choice: "No")
       confirm_screen(:cannot_use_service)
-      expect(page).to have_content "You cannot use this service"
-      expect(page).to have_content "You cannot use this service if your client joint-owns a shared ownership property with the landlord and someone else."
+      expect(page).to have_text "You cannot use this service"
+      expect(page).to have_text "You cannot use this service if your client joint-owns a shared ownership property with the landlord and someone else."
     end
   end
 
@@ -31,8 +31,8 @@ RSpec.describe "Cannot use service flow", :stub_cfe_calls_with_webmock, type: :f
       fill_in_property_screen(choice: "Yes, through a shared ownership scheme")
       property_screen_url = current_path
       fill_in_property_landlord_screen(choice: "No")
-      expect(page).to have_content "You cannot use this service"
-      expect(page).to have_content "You cannot use this service if your client joint-owns a shared ownership property with the landlord and someone else."
+      expect(page).to have_text "You cannot use this service"
+      expect(page).to have_text "You cannot use this service if your client joint-owns a shared ownership property with the landlord and someone else."
       visit property_screen_url # simulate clicking 'back' on the browser
       confirm_screen(:property_landlord)
       click_on "Back"
@@ -48,8 +48,8 @@ RSpec.describe "Cannot use service flow", :stub_cfe_calls_with_webmock, type: :f
       fill_in_forms_until(:additional_property)
       fill_in_additional_property_screen(choice: "Yes, through a shared ownership scheme")
       confirm_screen(:cannot_use_service)
-      expect(page).to have_content "You cannot use this service"
-      expect(page).to have_content "You cannot use this service if your client owns a shared ownership property that they do not live in."
+      expect(page).to have_text "You cannot use this service"
+      expect(page).to have_text "You cannot use this service if your client owns a shared ownership property that they do not live in."
     end
   end
 
@@ -61,8 +61,8 @@ RSpec.describe "Cannot use service flow", :stub_cfe_calls_with_webmock, type: :f
       fill_in_forms_until(:partner_additional_property)
       fill_in_partner_additional_property_screen(choice: "Yes, through a shared ownership scheme")
       confirm_screen(:cannot_use_service)
-      expect(page).to have_content "You cannot use this service"
-      expect(page).to have_content "You cannot use this service if your client or their partner owns a shared ownership property that they do not live in."
+      expect(page).to have_text "You cannot use this service"
+      expect(page).to have_text "You cannot use this service if your client or their partner owns a shared ownership property that they do not live in."
     end
   end
 
@@ -80,8 +80,8 @@ RSpec.describe "Cannot use service flow", :stub_cfe_calls_with_webmock, type: :f
       confirm_screen(:additional_property)
       additional_property_screen_url = current_path
       fill_in_additional_property_screen(choice: "Yes, through a shared ownership scheme")
-      expect(page).to have_content "You cannot use this service"
-      expect(page).to have_content "You cannot use this service if your client owns a shared ownership property that they do not live in."
+      expect(page).to have_text "You cannot use this service"
+      expect(page).to have_text "You cannot use this service if your client owns a shared ownership property that they do not live in."
       visit additional_property_screen_url # simulate clicking 'back' on the browser
       confirm_screen(:additional_property)
     end
@@ -103,7 +103,7 @@ RSpec.describe "Cannot use service flow", :stub_cfe_calls_with_webmock, type: :f
       property_landlord_screen_url = current_path
       fill_in_property_landlord_screen(choice: "No")
       confirm_screen(:cannot_use_service)
-      expect(page).to have_content "You cannot use this service"
+      expect(page).to have_text "You cannot use this service"
       visit property_landlord_screen_url # simulate clicking 'back' on the browser
       fill_in_property_landlord_screen(choice: "Yes")
       confirm_screen(:shared_ownership_housing_costs)

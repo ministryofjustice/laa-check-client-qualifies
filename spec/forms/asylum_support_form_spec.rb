@@ -12,8 +12,8 @@ RSpec.describe "asylum_support", type: :feature do
 
   it "shows an error message if no value is entered" do
     click_on "Save and continue"
-    expect(page).to have_content asylum_support_header
-    expect(page).to have_content "Select if your client receives section 4 or section 95 Asylum Support"
+    expect(page).to have_text asylum_support_header
+    expect(page).to have_text "Select if your client receives section 4 or section 95 Asylum Support"
   end
 
   it "stores the chosen value in the session" do
@@ -23,16 +23,16 @@ RSpec.describe "asylum_support", type: :feature do
   end
 
   it "has no extra piece of guidance" do
-    expect(page).not_to have_content "Controlled work"
-    expect(page).not_to have_content "If your client does not have evidence of Asylum Support"
+    expect(page).to have_no_text "Controlled work"
+    expect(page).to have_no_text "If your client does not have evidence of Asylum Support"
   end
 
   context "when in a controlled work context" do
     let(:level_of_help) { "controlled" }
 
     it "has an extra piece of guidance" do
-      expect(page).to have_content "Controlled work"
-      expect(page).to have_content "If your client does not have evidence of Asylum Support"
+      expect(page).to have_text "Controlled work"
+      expect(page).to have_text "If your client does not have evidence of Asylum Support"
     end
   end
 end
