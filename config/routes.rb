@@ -43,6 +43,11 @@ Rails.application.routes.draw do
 
   if ModeConfig.embedded?
     root to: "status#index"
+
+    # Targets of EmbeddedExceptionsApp
+    get "/404", to: "embedded_errors#not_found"
+    get "/422", to: "embedded_errors#unprocessable_content"
+    get "/500", to: "embedded_errors#internal_server_error"
   end
 
   if ModeConfig.standalone?
@@ -88,10 +93,12 @@ Rails.application.routes.draw do
     post "check-result/:assessment_code", to: "results#create"
     post "check-result/:assessment_code/:step", to: "results#early_result_redirect", as: :early_result_redirect
 
-    get ":step_url_fragment/:assessment_code", to: "forms#show", as: :step
-    put ":step_url_fragment/:assessment_code", to: "forms#update"
-    get ":step_url_fragment/:assessment_code/check", to: "change_answers#show", as: :check_step
-    put ":step_url_fragment/:assessment_code/check", to: "change_answers#update"
+    constraints KnownStepConstraint do
+      get ":step_url_fragment/:assessment_code", to: "forms#show", as: :step
+      put ":step_url_fragment/:assessment_code", to: "forms#update"
+      get ":step_url_fragment/:assessment_code/check", to: "change_answers#show", as: :check_step
+      put ":step_url_fragment/:assessment_code/check", to: "change_answers#update"
+    end
   end
 
   if ModeConfig.authenticated_flow_enabled?
@@ -104,10 +111,12 @@ Rails.application.routes.draw do
       post "check-result/:step", to: "embedded_results#early_result_redirect", as: :early_result_redirect
       post "complete", to: "embedded_results#complete", as: :embedded_complete
       get "cannot-use-service/:step", to: "embedded_cannot_use_service#show", as: :cannot_use_service
-      get ":step_url_fragment", to: "embedded_forms#show", as: :step
-      put ":step_url_fragment", to: "embedded_forms#update"
-      get ":step_url_fragment/check", to: "embedded_change_answers#show", as: :check_step
-      put ":step_url_fragment/check", to: "embedded_change_answers#update"
+      constraints KnownStepConstraint do
+        get ":step_url_fragment", to: "embedded_forms#show", as: :step
+        put ":step_url_fragment", to: "embedded_forms#update"
+        get ":step_url_fragment/check", to: "embedded_change_answers#show", as: :check_step
+        put ":step_url_fragment/check", to: "embedded_change_answers#update"
+      end
     end
   end
 end
