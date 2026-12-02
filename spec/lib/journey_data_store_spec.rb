@@ -230,9 +230,9 @@ RSpec.describe JourneyDataStore do
 
       it "keeps display metadata for long session cookies separate per cookie" do
         long_cookie = "session-cookie" * 1000
-        described_class.new(resource_id, long_cookie).write_header_username(username)
+        described_class.new(resource_id, long_cookie).write_header_username("provider.one@example.test")
 
-        expect(described_class.new(resource_id, long_cookie).read_header_username).to eq(username)
+        expect(described_class.new(resource_id, long_cookie).read_header_username).to eq("provider.one@example.test")
         expect(described_class.new(resource_id, "another-session-cookie").read_header_username).to be_nil
       end
 
