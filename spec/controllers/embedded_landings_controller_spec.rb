@@ -55,7 +55,9 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
     it "does not use request-supplied identity" do
       get :show, params: { resource_id:, username: "attacker@example.test", client_email: "client.one@example.test" }
 
-      expect(journey_store).to have_received(:write_header_username).twice.with(username)
+      expect(journey_store).to have_received(:write_header_username).at_least(:once).with(username)
+      expect(journey_store).not_to have_received(:write_header_username).with("attacker@example.test")
+      expect(journey_store).not_to have_received(:write_header_username).with("client.one@example.test")
     end
 
     it "ignores malformed optional user metadata" do
