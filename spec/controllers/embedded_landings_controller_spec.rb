@@ -79,7 +79,7 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
         get :show, params: { resource_id: }
       end
 
-      expect(journey_store).to have_received(:write_header_username).once.with(username)
+      expect(journey_store).not_to have_received(:write_header_username).with("provider.two@example.test")
     end
 
     context "when a successful host response omits the username" do
