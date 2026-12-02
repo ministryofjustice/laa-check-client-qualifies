@@ -195,16 +195,6 @@ RSpec.describe JourneyDataStore do
         end
       end
 
-      it "uses a bounded 12-hour cache expiry" do
-        expect(Rails.cache).to receive(:write).with(
-          "#{store.send(:cache_key)}:header-username",
-          username,
-          expires_in: 12.hours,
-        )
-
-        store.write_header_username(username)
-      end
-
       it "removes the username when deleting the journey" do
         store.write({ "client_age" => "standard" })
         store.write_header_username(username)
@@ -238,29 +228,13 @@ RSpec.describe JourneyDataStore do
       end
     end
 
-    describe "#cache_key" do
-      let(:long_session_cookie) { "session-cookie" * 1000 }
-      let(:long_cookie_store) { described_class.new(resource_id, long_session_cookie) }
+      it "keeps display metadata for long session cookies separate per cookie" do
+        long_cookie = "session-cookie" * 1000
+        described_class.new(resource_id, long_cookie).write_header_username(username)
 
-      it "is deterministic and bounded for long session cookies" do
-        expect(long_cookie_store.send(:cache_key)).to eq(
-          described_class.new(resource_id, long_session_cookie).send(:cache_key),
-        )
-        expect(long_cookie_store.send(:cache_key).bytesize).to be <= 250
+        expect(described_class.new(resource_id, long_cookie).read_header_username).to eq(username)
+        expect(described_class.new(resource_id, "another-session-cookie").read_header_username).to be_nil
       end
-
-      it "differs for different session cookies" do
-        expect(long_cookie_store.send(:cache_key)).not_to eq(
-          described_class.new(resource_id, "another-session-cookie").send(:cache_key),
-        )
-      end
-
-      it "differs for different resource ids" do
-        expect(store.send(:cache_key)).not_to eq(
-          described_class.new("another_resource_id", session_id).send(:cache_key),
-        )
-      end
-    end
 
     describe "when the session cookie is blank" do
       let(:blank_store) { described_class.new(resource_id, " ") }

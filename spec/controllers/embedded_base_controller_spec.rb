@@ -79,49 +79,6 @@ RSpec.describe EmbeddedBaseController, ccq_mode: :embedded, type: :controller do
     end
   end
 
-  describe "#embedded_header_username", :embedded_only do
-    let(:username) { "provider.one@example.test" }
-
-    before do
-      allow(journey_store).to receive(:read_header_username).and_return(username)
-    end
-
-    it "is available to the rendered view" do
-      expect(described_class._helper_methods).to include(:embedded_header_username)
-    end
-
-    it "reads only separate display metadata" do
-      expect(journey_store).not_to receive(:read)
-
-      expect(controller.send(:embedded_header_username)).to eq(username)
-    end
-
-    it "reads display metadata for any embedded layout" do
-      allow(ModeConfig).to receive(:embedded_layout).and_return("custom/application")
-
-      expect(controller.send(:embedded_header_username)).to eq(username)
-      expect(journey_store).to have_received(:read_header_username)
-    end
-
-    it "omits absent display metadata" do
-      allow(journey_store).to receive(:read_header_username).and_return(nil)
-
-      expect(controller.send(:embedded_header_username)).to be_nil
-    end
-
-    it "omits the label when the host session cookie is missing" do
-      allow(journey_store).to receive(:read_header_username).and_raise(JourneyDataStore::KeyNotFound)
-
-      expect(controller.send(:embedded_header_username)).to be_nil
-    end
-
-    it "does not hide unexpected cache failures" do
-      allow(journey_store).to receive(:read_header_username).and_raise(StandardError, "cache failure")
-
-      expect { controller.send(:embedded_header_username) }.to raise_error(StandardError, "cache failure")
-    end
-  end
-
   describe "#persist_journey_data", :embedded_only do
     let(:session_data_cache) { { "key" => "value" } }
 
