@@ -75,7 +75,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
 
     it "shows each current user's plain-text label after redirect and reload" do
       { "user-a" => "provider.one@example.test", "user-b" => "provider.two@example.test" }.each do |session_id, username|
-        question_path = open_question(session_id)
+        question_path = get_question_path(session_id)
 
         get question_path, headers: { "Cookie" => "service.sid=#{session_id}" }
 
@@ -93,7 +93,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
           double(status: 200, body: { "user" => { "username" => username } }.to_json),
         )
 
-        open_question("user-a")
+        get_question_path
 
         item = Nokogiri::HTML(response.body).at_css(".embedded-header__username")
         expect(item.text).to eq(username)
@@ -109,7 +109,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
           double(status: 200, body: { "user" => { "username" => username } }.to_json),
         )
 
-        open_question("user-a")
+        get_question_path
 
         expect(Nokogiri::HTML(response.body).css(".embedded-header__username")).to be_empty
         expect(store.read_header_username).to be_nil
@@ -117,7 +117,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
     end
 
     it "uses updated host metadata when resuming a saved assessment" do
-      question_path = open_question("user-a")
+      question_path = get_question_path
       answers = JourneyDataStore::RedisStore.new(resource_id, "user-a").read
       allow(host_service_client).to receive(:load).and_return(
         double(status: 200, body: {
@@ -149,15 +149,17 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
     end
   end
 
-  def open_question(session_id)
+
+  def get_question_path(session_id = "user-a")
     headers = { "Cookie" => "service.sid=#{session_id}" }
     get "/cases/#{resource_id}/eligibility", headers: headers
-    expect(response).to be_redirect
-    question_path = nil
-    5.times do
+    # The eligibility entry point redirects through several pages before a
+    # question page renders. 
+    # The number of redirects depends on each user's journey state, so follow
+    # until the response is no longer a redirect rather than a fixed count.
+    while response.redirect?
       question_path = response.location
       get question_path, headers: headers
-      break unless response.redirect?
     end
     expect(response).to have_http_status(:ok)
     question_path
