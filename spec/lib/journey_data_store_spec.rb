@@ -236,6 +236,30 @@ RSpec.describe JourneyDataStore do
         expect(described_class.new(resource_id, "another-session-cookie").read_header_username).to be_nil
       end
 
+    describe "#cache_key" do
+      let(:long_session_cookie) { "session-cookie" * 1000 }
+      let(:long_cookie_store) { described_class.new(resource_id, long_session_cookie) }
+
+      it "is deterministic and bounded for long session cookies" do
+        expect(long_cookie_store.send(:cache_key)).to eq(
+          described_class.new(resource_id, long_session_cookie).send(:cache_key),
+        )
+        expect(long_cookie_store.send(:cache_key).bytesize).to be <= 250
+      end
+
+      it "differs for different session cookies" do
+        expect(long_cookie_store.send(:cache_key)).not_to eq(
+          described_class.new(resource_id, "another-session-cookie").send(:cache_key),
+        )
+      end
+
+      it "differs for different resource ids" do
+        expect(store.send(:cache_key)).not_to eq(
+          described_class.new("another_resource_id", session_id).send(:cache_key),
+        )
+      end
+    end
+
     describe "when the session cookie is blank" do
       let(:blank_store) { described_class.new(resource_id, " ") }
 
