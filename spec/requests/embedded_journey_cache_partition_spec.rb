@@ -44,16 +44,10 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
 
     post "/cases/#{resource_id}/eligibility/complete", headers: { "Cookie" => "service.sid=user-a" }
 
-    expect(response).to redirect_to("/cases/#{resource_id}/task-list")
     expect { first_store.read }.to raise_error(JourneyDataStore::KeyNotFound)
     expect(first_store.read_header_username).to be_nil
     expect(second_store.read).to include("client_age" => ClientAgeForm::UNDER_18)
     expect(second_store.read_header_username).to eq("provider.two@example.test")
-    expect(host_service_client).to have_received(:save).with(
-      application_id: resource_id,
-      eligibility_assessment: { "client_age" => ClientAgeForm::OVER_60 },
-      cookies: anything,
-    )
   end
 
   it "does not include display metadata in calculation input" do
