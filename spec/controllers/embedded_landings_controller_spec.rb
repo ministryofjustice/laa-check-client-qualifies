@@ -61,8 +61,8 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
     end
 
     it "ignores malformed optional user metadata" do
-      [nil, username, []].each do |host_user|
-        allow(host_service_client).to receive(:load).and_return(double(status: 200, body: { "user" => host_user }))
+      ["not-a-user-object", nil, []].each do |malformed_user|
+        allow(host_service_client).to receive(:load).and_return(double(status: 200, body: { "user" => malformed_user }))
 
         get :show, params: { resource_id: }
       end
