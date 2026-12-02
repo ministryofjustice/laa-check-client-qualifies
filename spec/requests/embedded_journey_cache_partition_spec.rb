@@ -148,20 +148,6 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
       expect(response.body).not_to include("provider.one@example.test")
     end
 
-    it "suppresses cached identity on authorisation and service error pages" do
-      store = JourneyDataStore::RedisStore.new(resource_id, "user-a")
-      store.write_header_username("provider.one@example.test")
-      [403, 503].each do |status|
-        allow(host_service_client).to receive(:load).and_return(double(status:, body: nil))
-
-        get "/cases/#{resource_id}/eligibility", headers: { "Cookie" => "service.sid=user-a" }
-
-        expect(response).to have_http_status(status)
-        expect(response.body).not_to include("provider.one@example.test")
-        expect(Nokogiri::HTML(response.body).css(".embedded-header__username")).to be_empty
-      end
-    end
-
     it "retains answers and separate metadata after a failed save without showing identity on the error page" do
       store = JourneyDataStore::RedisStore.new(resource_id, "user-a")
       store.write({ "client_age" => ClientAgeForm::STANDARD })

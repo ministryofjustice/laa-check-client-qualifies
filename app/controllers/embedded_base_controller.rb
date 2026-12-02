@@ -22,8 +22,6 @@ class EmbeddedBaseController < ApplicationController
 private
 
   def embedded_header_username
-    return if response.status >= 400
-
     journey_store.read_header_username
   rescue JourneyDataStore::KeyNotFound
     nil

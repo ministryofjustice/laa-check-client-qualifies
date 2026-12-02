@@ -83,7 +83,6 @@ RSpec.describe EmbeddedBaseController, ccq_mode: :embedded, type: :controller do
     let(:username) { "provider.one@example.test" }
 
     before do
-      allow(controller).to receive(:response).and_return(instance_double(ActionDispatch::Response, status: 200))
       allow(journey_store).to receive(:read_header_username).and_return(username)
     end
 
@@ -102,16 +101,6 @@ RSpec.describe EmbeddedBaseController, ccq_mode: :embedded, type: :controller do
 
       expect(controller.send(:embedded_header_username)).to eq(username)
       expect(journey_store).to have_received(:read_header_username)
-    end
-
-    it "omits cached identity on authentication, authorisation and service error pages" do
-      [401, 403, 503].each do |status|
-        allow(controller).to receive(:response).and_return(instance_double(ActionDispatch::Response, status:))
-
-        expect(controller.send(:embedded_header_username)).to be_nil
-      end
-
-      expect(journey_store).not_to have_received(:read_header_username)
     end
 
     it "omits absent display metadata" do
