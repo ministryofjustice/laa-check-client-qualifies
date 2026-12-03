@@ -33,7 +33,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
     )
   end
 
-  it "deletes only the completing user's journey" do
+  it "keeps both users' journeys when one user returns to the host" do
     first_store = JourneyDataStore::RedisStore.new(resource_id, "user-a")
     second_store = JourneyDataStore::RedisStore.new(resource_id, "user-b")
     first_store.write({ "client_age" => ClientAgeForm::OVER_60 })
@@ -42,7 +42,8 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
     post "/cases/#{resource_id}/eligibility/complete", headers: { "Cookie" => "service.sid=user-a" }
 
     expect(response).to redirect_to("/cases/#{resource_id}/task-list")
-    expect { first_store.read }.to raise_error(JourneyDataStore::KeyNotFound)
+    expect(first_store.read).to include("client_age" => ClientAgeForm::OVER_60)
     expect(second_store.read).to include("client_age" => ClientAgeForm::UNDER_18)
+    expect(host_service_client).not_to have_received(:save)
   end
 end

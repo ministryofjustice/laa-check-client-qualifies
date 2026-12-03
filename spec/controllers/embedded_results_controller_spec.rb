@@ -44,63 +44,58 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
 
   describe "POST #create", :embedded_only do
     let(:resource_id) { "test_resource_id" }
-    let(:session_data) { { "key" => "value" } }
+    let(:session_data) { { "key" => "value", "feature_flags" => {}, "pending" => true, "early_result" => { "result" => "ineligible" } } }
     let(:journey_store) { instance_double(JourneyDataStore::RedisStore) }
     let(:api_response) { { "result" => "some_result" } }
+    let(:submit_result) { post :create, params: { resource_id: } }
 
     before do
       allow(JourneyDataStore::RedisStore).to receive(:new).with(resource_id, anything).and_return(journey_store)
       allow(journey_store).to receive(:read).and_return(session_data)
       allow(journey_store).to receive(:write)
       allow(CfeService).to receive(:call).and_return(api_response)
-      post :create, params: { resource_id: }
+      allow(HostServiceClient).to receive(:new).and_return(instance_double(HostServiceClient, save: double(status: 200)))
     end
 
     it "calls the CfeService with the session data and relevant steps" do
+      submit_result
       expect(CfeService).to have_received(:call).with(session_data, Steps::Helper.relevant_steps(session_data))
     end
 
     it "stores the API response in the session data" do
+      submit_result
       expect(journey_store).to have_received(:write).with(hash_including("api_response" => api_response))
-    end
-
-    it "redirects to the result path" do
-      expect(response).to redirect_to(result_path(resource_id:))
     end
   end
 
   describe "POST #early_result_redirect", :embedded_only do
     let(:resource_id) { "test_resource_id" }
-    let(:session_data) { { "key" => "value" } }
+    let(:session_data) { { "key" => "value", "feature_flags" => {}, "pending" => true, "early_result" => { "result" => "ineligible" } } }
     let(:journey_store) { instance_double(JourneyDataStore::RedisStore) }
     let(:api_response) { { "result" => "some_result" } }
     let(:previous_step) { :some_step }
+    let(:submit_result) { post :early_result_redirect, params: { resource_id:, step: previous_step } }
 
     before do
       allow(JourneyDataStore::RedisStore).to receive(:new).with(resource_id, anything).and_return(journey_store)
       allow(journey_store).to receive(:read).and_return(session_data)
       allow(journey_store).to receive(:write)
       allow(CfeService).to receive(:call).and_return(api_response)
-      post :early_result_redirect, params: { resource_id:, step: previous_step }
+      allow(HostServiceClient).to receive(:new).and_return(instance_double(HostServiceClient, save: double(status: 200)))
     end
 
     it "calls the CfeService with the session data and completed steps for the previous step" do
+      submit_result
       expect(CfeService).to have_received(:call).with(session_data, Steps::Helper.completed_steps_for(session_data, previous_step))
     end
 
     it "stores the API response in the session data" do
+      submit_result
       expect(journey_store).to have_received(:write).with(hash_including("api_response" => api_response))
-    end
-
-    it "redirects to the result path" do
-      expect(response).to redirect_to(result_path(resource_id:))
     end
   end
 
-  describe "POST #complete", :embedded_only do
-    let(:resource_id) { "test_resource_id" }
-    let(:session_data) { { "key" => "value", "api_response" => { "result" => "some_result" } } }
-    let(:journey_store) { instance_double(JourneyDataStore::RedisStore) }
+  shared_examples "a saved embedded result submission" do
     let(:host_service_client) { instance_double(HostServiceClient) }
     let(:host_service_response) { double(status: 200) }
     let(:logger) { object_double(Rails.logger, info: nil, warn: nil, error: nil) }
@@ -117,56 +112,66 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
       allow(journey_store).to receive(:read).and_return(session_data)
       allow(journey_store).to receive(:write)
       allow(journey_store).to receive(:delete)
+      allow(CfeService).to receive(:call).and_return(api_response)
       allow(HostServiceClient).to receive(:new).and_return(host_service_client)
       allow(host_service_client).to receive(:save).and_return(host_service_response)
     end
 
-    it "calls the HostServiceClient to save the full session data as the eligibility_assessment" do
-      post :complete, params: { resource_id: }
+    it "saves the CFE response and filtered answers once before showing results" do
+      allow(host_service_client).to receive(:save) do
+        expect(session_data["api_response"]).to eq(api_response)
+        host_service_response
+      end
+      submit_result
 
-      expect(host_service_client).to have_received(:save).with(
+      expect(host_service_client).to have_received(:save).once.with(
         application_id: resource_id,
-        eligibility_assessment: session_data.except("feature_flags", "pending", "early_result"),
+        eligibility_assessment: { "key" => "value", "api_response" => api_response },
         cookies: anything,
       )
+      expect(response).to redirect_to(result_path(resource_id:))
+      expect(journey_store).not_to have_received(:delete)
     end
 
-    it "deletes the journey store after saving the result" do
-      post :complete, params: { resource_id: }
-
-      expect(journey_store).to have_received(:delete)
-    end
-
-    it "redirects to the case page" do
-      post :complete, params: { resource_id: }
-
-      expect(response).to redirect_to("/cases/#{resource_id}/task-list")
-    end
-
-    it "logs completion after deleting the saved journey" do
-      allow(journey_store).to receive(:delete) do
-        expect(logger).not_to have_received(:info)
-        expect(host_service_client).to have_received(:save).once
-        true
-      end
-
-      post :complete, params: { resource_id: }
+    it "logs completion after saving the result" do
+      submit_result
 
       expect(logger).to have_received(:info).once.with(hash_including(
                                                          message: "Embedded journey completed", context: hash_including(event: "embedded.journey.completed", caseId: resource_id),
                                                        ))
     end
 
-    it "does not log completion when cache deletion raises" do
-      allow(journey_store).to receive(:delete).and_raise("Synthetic cache failure")
+    it "does not log completion if saving fails" do
+      allow(host_service_client).to receive(:save).and_return(double(status: 500))
+      submit_result
+      expect(logger).not_to have_received(:info).with(hash_including(context: hash_including(event: "embedded.journey.completed")))
+      expect(journey_store).to have_received(:write).with(hash_including("api_response" => api_response))
+      expect(response).not_to redirect_to(result_path(resource_id:))
+    end
 
-      expect { post :complete, params: { resource_id: } }.to raise_error(RuntimeError, "Synthetic cache failure")
-      expect(logger).not_to have_received(:info)
+    it "can resubmit after an upstream failure without deleting the journey" do
+      allow(host_service_client).to receive(:save).and_return(double(status: 500), host_service_response)
+
+      submit_result
+      expect(response).to have_http_status(:service_unavailable)
+
+      submit_result
+      expect(response).to redirect_to(result_path(resource_id:))
+      expect(CfeService).to have_received(:call).twice
+      expect(host_service_client).to have_received(:save).twice
+      expect(journey_store).not_to have_received(:delete)
+    end
+
+    it "does not attempt a host save when CFE fails" do
+      allow(CfeService).to receive(:call).and_raise("CFE unavailable")
+
+      expect { submit_result }.to raise_error(RuntimeError, "CFE unavailable")
+      expect(host_service_client).not_to have_received(:save)
     end
 
     it "renders the session expired page if the host service returns 401" do
       allow(host_service_client).to receive(:save).and_return(double(status: 401))
-      post :complete, params: { resource_id: }
+      submit_result
       expect(journey_store).not_to have_received(:delete)
       expect(response).to have_http_status(:unauthorized)
       expect(response).to render_template("errors/session_expired")
@@ -181,7 +186,7 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
       )
       request.env["HTTP_REFERER"] = "http://test.host/cases/#{resource_id}/eligibility/check-result"
 
-      post :complete, params: { resource_id: }
+      submit_result
       expect(journey_store).not_to have_received(:delete)
 
       redirect_uri = URI.parse(response.location)
@@ -189,22 +194,22 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
 
       expect(redirect_uri.to_s).to start_with("https://test.host/auth/sign-in")
       expect(query_params["foo"]).to eq("bar")
-      expect(query_params["returnTo"]).to eq("/cases/#{resource_id}/eligibility/complete")
+      expect(query_params["returnTo"]).to eq(landing_path(resource_id:, destination: "check-answers"))
     end
 
-    it "uses the current request path even when referer is missing" do
+    it "returns to a GET landing route after reauthentication even when referer is missing" do
       allow(host_service_client).to receive(:save).and_return(
         double(status: 302, headers: { "location" => "https://test.host/auth/sign-in" }),
       )
       request.env.delete("HTTP_REFERER")
 
-      post :complete, params: { resource_id: }
+      submit_result
       expect(journey_store).not_to have_received(:delete)
 
       redirect_uri = URI.parse(response.location)
       query_params = Rack::Utils.parse_nested_query(redirect_uri.query)
 
-      expect(query_params["returnTo"]).to eq("/cases/#{resource_id}/eligibility/complete")
+      expect(query_params["returnTo"]).to eq(landing_path(resource_id:, destination: "check-answers"))
     end
 
     it "renders service unavailable when host reauthentication redirect location host is unexpected" do
@@ -212,7 +217,7 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
         double(status: 302, headers: { "location" => "https://login.example.com/auth/sign-in" }),
       )
 
-      post :complete, params: { resource_id: }
+      submit_result
 
       expect(journey_store).not_to have_received(:delete)
       expect(response).to have_http_status(:service_unavailable)
@@ -222,7 +227,7 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
     it "renders service unavailable when host reauthentication redirect location is missing" do
       allow(host_service_client).to receive(:save).and_return(double(status: 302, headers: {}))
 
-      post :complete, params: { resource_id: }
+      submit_result
 
       expect(journey_store).not_to have_received(:delete)
       expect(response).to have_http_status(:service_unavailable)
@@ -231,7 +236,7 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
 
     it "renders the access denied page if the host service returns 403" do
       allow(host_service_client).to receive(:save).and_return(double(status: 403))
-      post :complete, params: { resource_id: }
+      submit_result
       expect(journey_store).not_to have_received(:delete)
       expect(response).to have_http_status(:forbidden)
       expect(response).to render_template("errors/access_denied")
@@ -242,7 +247,7 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
 
     it "renders the service unavailable page if the host service returns any other error" do
       allow(host_service_client).to receive(:save).and_return(double(status: 500))
-      post :complete, params: { resource_id: }
+      submit_result
       expect(journey_store).not_to have_received(:delete)
       expect(response).to have_http_status(:service_unavailable)
       expect(response).to render_template("errors/service_unavailable")
@@ -253,13 +258,51 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
 
     it "renders the service unavailable page if there is a connection error" do
       allow(host_service_client).to receive(:save).and_raise(HostServiceClient::ConnectionError)
-      post :complete, params: { resource_id: }
+      submit_result
       expect(journey_store).not_to have_received(:delete)
       expect(response).to have_http_status(:service_unavailable)
       expect(response).to render_template("errors/service_unavailable")
       expect(logger).to have_received(:error).once.with(hash_including(
                                                           context: hash_including(event: "embedded.host.request.failed", reason: "transport_error"),
                                                         ))
+    end
+  end
+
+  %i[create early_result_redirect].each do |action|
+    describe "POST ##{action} save outcomes", :embedded_only do
+      let(:resource_id) { "test_resource_id" }
+      let(:session_data) { { "key" => "value", "feature_flags" => {}, "pending" => true, "early_result" => { "result" => "ineligible" } } }
+      let(:journey_store) { instance_double(JourneyDataStore::RedisStore) }
+      let(:api_response) { { "result" => "some_result" } }
+
+      define_method(:submit_result) do
+        params = action == :early_result_redirect ? { resource_id:, step: :some_step } : { resource_id: }
+        post action, params:
+      end
+
+      it_behaves_like "a saved embedded result submission"
+    end
+  end
+
+  describe "POST #complete", :embedded_only do
+    let(:resource_id) { "test_resource_id" }
+    let(:journey_store) { instance_double(JourneyDataStore::RedisStore) }
+
+    before do
+      allow(JourneyDataStore::RedisStore).to receive(:new).and_return(journey_store)
+      allow(journey_store).to receive(:read).and_return({ "api_response" => {} })
+      allow(journey_store).to receive(:write)
+      allow(journey_store).to receive(:delete)
+    end
+
+    it "only navigates back to the case without saving or deleting the journey" do
+      expect(HostServiceClient).not_to receive(:new)
+      expect(JourneyDataStore::RedisStore).not_to receive(:new)
+
+      post :complete, params: { resource_id: }
+
+      expect(response).to redirect_to("/cases/#{resource_id}/task-list")
+      expect(journey_store).not_to have_received(:delete)
     end
   end
 
