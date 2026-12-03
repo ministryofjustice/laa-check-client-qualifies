@@ -40,7 +40,7 @@ private
     lookup_context.exists?(layout_path, %w[layouts], false)
   end
 
-  def redirect_to_host_reauthentication(location:, operation: "embedded.journey.reauthenticate")
+  def redirect_to_host_reauthentication(location:, operation: "embedded.journey.reauthenticate", return_to: host_reauthentication_return_path)
     if location.blank?
       log_embedded_event(:error, event: "embedded.host.redirect_rejected", message: "Host reauthentication redirect rejected",
                                  operation:, dependency: "host-service", statusCode: 302, reason: "missing_location")
@@ -50,7 +50,7 @@ private
 
     uri = URI.parse(location)
     query_params = Rack::Utils.parse_nested_query(uri.query)
-    query_params["returnTo"] = host_reauthentication_return_path
+    query_params["returnTo"] = return_to
     uri.query = query_params.to_query
 
     unless host_reauthentication_location_allowed?(uri)
