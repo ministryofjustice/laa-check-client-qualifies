@@ -197,6 +197,15 @@ RSpec.describe "embedded outcome logging", :embedded_only, ccq_mode: :embedded, 
     expect(store).not_to have_received(:delete)
   end
 
+  it "does not log a second completion event when the user returns to the host" do
+    post "/cases/#{resource_id}/eligibility/complete", headers:, env: { "action_dispatch.logger" => logger }
+
+    expect(response).to redirect_to("/cases/#{resource_id}/task-list")
+    expect(events).to be_empty
+    expect(client).not_to have_received(:save)
+    expect(store).not_to have_received(:delete)
+  end
+
   [false, :raise].each do |failure|
     [false, true].each do |resumed|
       it "does not report hydration success when the initial cache write returns #{failure}, resumed=#{resumed}" do
