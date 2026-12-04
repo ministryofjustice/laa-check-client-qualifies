@@ -164,6 +164,12 @@ RSpec.describe JourneyDataStore do
         expect(described_class.new(resource_id, "another_session_cookie").read_header_username).to be_nil
       end
 
+      it "is not shared with another case in the same session" do
+        store.write_header_username(username)
+
+        expect(described_class.new("another_resource_id", session_id).read_header_username).to be_nil
+      end
+
       [nil, "", " \t ", 42, { "username" => "provider.one@example.test" }].each do |value|
         it "is cleared when written as #{value.inspect}" do
           store.write_header_username(username)

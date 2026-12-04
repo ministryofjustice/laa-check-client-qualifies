@@ -93,5 +93,13 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
       expect(item.text).to eq("<strong>provider.one</strong>")
       expect(item.element_children).to be_empty
     end
+
+    it "omits the header username when the host response has none" do
+      allow(host_service_client).to receive(:load).and_return(double(status: 200, body: {}.to_json))
+
+      open_question_page
+
+      expect(Nokogiri::HTML(response.body).at_css(".embedded-header__username")).to be_nil
+    end
   end
 end
