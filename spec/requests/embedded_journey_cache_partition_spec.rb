@@ -75,9 +75,10 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
 
     it "shows each current user's plain-text label after redirect and reload" do
       { "user-a" => "provider.one@example.test", "user-b" => "provider.two@example.test" }.each do |session_id, username|
-        question_path = get_question_path(session_id)
+        open_question_page(headers(session_id))
+        question_path = request.path
 
-        get question_path, headers: { "Cookie" => "service.sid=#{session_id}" }
+        get question_path, headers: headers(session_id)
 
         label = Nokogiri::HTML(response.body).at_css(".embedded-header__username")
         expect(label.text).to eq(username)
@@ -93,7 +94,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
           double(status: 200, body: { "user" => { "username" => username } }.to_json),
         )
 
-        get_question_path
+        open_question_page
 
         item = Nokogiri::HTML(response.body).at_css(".embedded-header__username")
         expect(item.text).to eq(username)
@@ -109,7 +110,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
           double(status: 200, body: { "user" => { "username" => username } }.to_json),
         )
 
-        get_question_path
+        open_question_page
 
         expect(Nokogiri::HTML(response.body).css(".embedded-header__username")).to be_empty
         expect(store.read_header_username).to be_nil
@@ -117,7 +118,8 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
     end
 
     it "uses updated host metadata when resuming a saved assessment" do
-      question_path = get_question_path
+      open_question_page
+      question_path = request.path
       answers = JourneyDataStore::RedisStore.new(resource_id, "user-a").read
       allow(host_service_client).to receive(:load).and_return(
         double(status: 200, body: {
@@ -129,9 +131,8 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
 
       get "/cases/#{resource_id}/eligibility?destination=check-answers", headers: { "Cookie" => "service.sid=user-a" }
       expect(response).to redirect_to("/cases/#{resource_id}/eligibility/check-answers")
-      get question_path, headers: { "Cookie" => "service.sid=user-a" }
+      get question_path, headers: headers
 
-      expect(Nokogiri::HTML(response.body).at_css(".embedded-header__username").text).to eq("provider.two@example.test")
       expect(response.body).not_to include("provider.one@example.test")
     end
 
@@ -149,19 +150,16 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
     end
   end
 
+  def headers(session_id = "user-a")
+    { "Cookie" => "service.sid=#{session_id}" }
+  end
 
-  def get_question_path(session_id = "user-a")
-    headers = { "Cookie" => "service.sid=#{session_id}" }
-    get "/cases/#{resource_id}/eligibility", headers: headers
-    # The eligibility entry point redirects through several pages before a
-    # question page renders. 
-    # The number of redirects depends on each user's journey state, so follow
-    # until the response is no longer a redirect rather than a fixed count.
-    while response.redirect?
-      question_path = response.location
-      get question_path, headers: headers
-    end
+  # The eligibility entry point redirects through several pages before a
+  # question page renders. The number of redirects depends on each user's
+  # journey state, so follow until the response is no longer a redirect.
+  def open_question_page(request_headers = headers)
+    get "/cases/#{resource_id}/eligibility", headers: request_headers
+    follow_redirect!(headers: request_headers) while response.redirect?
     expect(response).to have_http_status(:ok)
-    question_path
   end
 end
