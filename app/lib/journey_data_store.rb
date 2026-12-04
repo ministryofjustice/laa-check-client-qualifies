@@ -47,8 +47,8 @@ class JourneyDataStore
     end
 
     def delete
-      deleted = Rails.cache.delete(cache_key)
-      Rails.cache.delete(header_username_cache_key)
+      deleted = delete_answers
+      delete_header_username
       deleted
     end
 
@@ -61,11 +61,19 @@ class JourneyDataStore
       if value.is_a?(String) && value.present?
         Rails.cache.write(header_username_cache_key, value, expires_in: 12.hours)
       else
-        Rails.cache.delete(header_username_cache_key)
+        delete_header_username
       end
     end
 
   private
+
+    def delete_answers
+      Rails.cache.delete(cache_key)
+    end
+
+    def delete_header_username
+      Rails.cache.delete(header_username_cache_key)
+    end
 
     def header_username_cache_key
       "#{cache_key}:header-username"
