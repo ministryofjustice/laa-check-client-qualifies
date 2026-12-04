@@ -2605,6 +2605,19 @@ en:
     title: You cannot access this page
     paragraph_1: We have deleted your answers. This is because the service became unavailable while you were using it and the answers you gave cannot be saved.
     paragraph_2: Please try again later.
+  embedded_errors:
+    not_found:
+      title: Page not found
+      typed: If you typed the web address, check it is correct.
+      pasted: If you pasted the web address, check you copied the entire address.
+    problem:
+      title: Sorry, there is a problem with the service
+      try_again: Try again later.
+      not_saved: We have not saved your answers.
+      resources_html: Use our <a href="https://legalaidlearning.justice.gov.uk/" class="govuk-link" target="_blank" rel="noreferrer noopener">means assessment resources</a> for guidance on checking a client's eligibility.
+      contact: "Contact our customer services team for support with legal aid administration or training:"
+      telephone: "telephone: 0300 200 2020"
+      webchat_html: webchat on our <a href="https://legalaidlearning.justice.gov.uk/totara/dashboard/index.php?id=34" class="govuk-link" target="_blank" rel="noreferrer noopener">training website</a>
   session_expired:
     page_title: Eligibility check session expired
     title: Your answers have been deleted
