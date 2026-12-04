@@ -226,7 +226,6 @@ RSpec.describe JourneyDataStore do
         expect { blank_store.read_header_username }.to raise_error(JourneyDataStore::KeyNotFound)
         expect { blank_store.write_header_username(username) }.to raise_error(JourneyDataStore::KeyNotFound)
       end
-    end
 
       it "keeps display metadata for long session cookies separate per cookie" do
         long_cookie = "session-cookie" * 1000
@@ -235,6 +234,7 @@ RSpec.describe JourneyDataStore do
         expect(described_class.new(resource_id, long_cookie).read_header_username).to eq("provider.one@example.test")
         expect(described_class.new(resource_id, "another-session-cookie").read_header_username).to be_nil
       end
+    end
 
     describe "#cache_key" do
       let(:long_session_cookie) { "session-cookie" * 1000 }
