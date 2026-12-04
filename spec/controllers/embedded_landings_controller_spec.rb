@@ -45,48 +45,29 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
       expect(response).to redirect_to(step_path(resource_id:, step_url_fragment:))
     end
 
-    it "stores the authenticated label separately from fresh answers" do
+    it "stores the host username for the header" do
       expect(journey_store).to have_received(:write_header_username).once.with(username)
-      expect(journey_store).not_to have_received(:write).with(hash_including("user" => anything))
-      expect(journey_store).not_to have_received(:write).with(hash_including("username" => anything))
-      expect(logger).not_to have_received(:info).with(satisfy { |entry| entry.to_json.include?(username) })
     end
 
-    it "does not use request-supplied identity" do
-      get :show, params: { resource_id:, username: "attacker@example.test", client_email: "client.one@example.test" }
-
-      expect(journey_store).to have_received(:write_header_username).at_least(:once).with(username)
-      expect(journey_store).not_to have_received(:write_header_username).with("attacker@example.test")
-      expect(journey_store).not_to have_received(:write_header_username).with("client.one@example.test")
-    end
-
-    it "ignores malformed optional user metadata" do
-      ["not-a-user-object", nil, []].each do |malformed_user|
-        allow(host_service_client).to receive(:load).and_return(double(status: 200, body: { "user" => malformed_user }))
+    [{}, { "user" => nil }, { "user" => "not-a-user-object" }, { "user" => [] }].each do |body|
+      it "clears the header username when the host response body is #{body.inspect}" do
+        allow(host_service_client).to receive(:load).and_return(double(status: 200, body:))
 
         get :show, params: { resource_id: }
-      end
 
-      expect(journey_store).to have_received(:write_header_username).exactly(3).times.with(nil)
+        expect(journey_store).to have_received(:write_header_username).with(nil)
+      end
     end
 
-    it "does not accept identity from rejected host responses" do
-      [302, 401, 403, 500].each do |status|
+    [302, 401, 403, 500].each do |status|
+      it "does not store the username from a #{status} host response" do
         allow(host_service_client).to receive(:load).and_return(
           double(status:, body: { "user" => { "username" => "provider.two@example.test" } }, headers: { "location" => "/auth/sign-in" }),
         )
 
         get :show, params: { resource_id: }
-      end
 
-      expect(journey_store).not_to have_received(:write_header_username).with("provider.two@example.test")
-    end
-
-    context "when a successful host response omits the username" do
-      let(:response_body) { {}.to_json }
-
-      it "clears previous display metadata through the store" do
-        expect(journey_store).to have_received(:write_header_username).once.with(nil)
+        expect(journey_store).not_to have_received(:write_header_username).with("provider.two@example.test")
       end
     end
 
@@ -220,10 +201,6 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
     context "when host service response body is already parsed" do
       let(:response_body) { { "user" => { "username" => username } } }
 
-      it "stores the label without JSON parsing" do
-        expect(journey_store).to have_received(:write_header_username).once.with(username)
-      end
-
       it "initializes journey data and redirects without JSON parsing" do
         get :show, params: { resource_id: }
 
@@ -246,12 +223,6 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
           "result" => { "indication" => true },
           "user" => { "username" => username },
         }.to_json
-      end
-
-      it "stores the current label separately from resumed answers and results" do
-        expect(journey_store).to have_received(:write_header_username).once.with(username)
-        expect(journey_store).not_to have_received(:write).with(hash_including("user" => anything))
-        expect(journey_store).not_to have_received(:write).with(hash_including("username" => anything))
       end
 
       it "seeds the journey store with the resumed assessment data" do

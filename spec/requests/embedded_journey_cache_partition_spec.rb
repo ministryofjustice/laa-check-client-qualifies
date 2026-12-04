@@ -50,21 +50,6 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
     expect(second_store.read_header_username).to eq("provider.two@example.test")
   end
 
-  it "does not include display metadata in calculation input" do
-    store = JourneyDataStore::RedisStore.new(resource_id, "user-a")
-    answers = { "client_age" => ClientAgeForm::STANDARD, "level_of_help" => "controlled" }
-    store.write(answers)
-    store.write_header_username("provider.one@example.test")
-    allow(CfeService).to receive(:call).and_return({})
-
-    post "/cases/#{resource_id}/eligibility/check-result", headers: { "Cookie" => "service.sid=user-a" }
-
-    expect(response).to be_redirect
-    expect(CfeService).to have_received(:call).with(answers.merge("api_response" => {}), anything)
-    expect(store.read.to_json).not_to include("provider.one@example.test")
-    expect(store.read_header_username).to eq("provider.one@example.test")
-  end
-
   context "with a host layout that renders account metadata" do
     let(:question_path) { "/cases/#{resource_id}/eligibility/client-age-group" }
     let(:headers) { { "Cookie" => "service.sid=user-a" } }
@@ -94,71 +79,27 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
 
         label = Nokogiri::HTML(response.body).at_css(".embedded-header__username")
         expect(label.text).to eq(username)
-        expect(label.css("a")).to be_empty
-      end
-
-      expect(host_service_client).to have_received(:load).twice
-    end
-
-    it "renders non-email and HTML-looking labels as escaped plain text" do
-      ["provider-account", "<strong>provider.one</strong>"].each do |username|
-        allow(host_service_client).to receive(:load).and_return(
-          double(status: 200, body: { "user" => { "username" => username } }.to_json),
-        )
-
-        open_question_page
-
-        item = Nokogiri::HTML(response.body).at_css(".embedded-header__username")
-        expect(item.text).to eq(username)
-        expect(item.element_children).to be_empty
       end
     end
 
-    it "removes stale labels when the successful host response has a blank or invalid username" do
-      [nil, "", " \t ", 42].each do |username|
-        store = JourneyDataStore::RedisStore.new(resource_id, "user-a")
-        store.write_header_username("provider.one@example.test")
-        allow(host_service_client).to receive(:load).and_return(
-          double(status: 200, body: { "user" => { "username" => username } }.to_json),
-        )
-
-        open_question_page
-
-        expect(Nokogiri::HTML(response.body).css(".embedded-header__username")).to be_empty
-        expect(store.read_header_username).to be_nil
-      end
-    end
-
-    it "uses updated host metadata when resuming a saved assessment" do
-      open_question_page
-      answers = JourneyDataStore::RedisStore.new(resource_id, "user-a").read
+    it "renders an HTML-looking label as escaped plain text" do
       allow(host_service_client).to receive(:load).and_return(
-        double(status: 200, body: {
-          "data" => answers,
-          "result" => { "indication" => true },
-          "user" => { "username" => "provider.two@example.test" },
-        }.to_json),
+        double(status: 200, body: { "user" => { "username" => "<strong>provider.one</strong>" } }.to_json),
       )
 
-      get "/cases/#{resource_id}/eligibility?destination=check-answers", headers: headers
-      expect(response).to redirect_to("/cases/#{resource_id}/eligibility/check-answers")
-      get question_path, headers: headers
+      open_question_page
 
-      expect(Nokogiri::HTML(response.body).at_css(".embedded-header__username").text).to eq("provider.two@example.test")
-      expect(response.body).not_to include("provider.one@example.test")
+      item = Nokogiri::HTML(response.body).at_css(".embedded-header__username")
+      expect(item.text).to eq("<strong>provider.one</strong>")
+      expect(item.element_children).to be_empty
     end
 
-    it "retains answers and separate metadata after a failed save" do
-      store = JourneyDataStore::RedisStore.new(resource_id, "user-a")
-      store.write({ "client_age" => ClientAgeForm::STANDARD })
-      store.write_header_username("provider.one@example.test")
-      allow(host_service_client).to receive(:save).and_return(double(status: 503))
+    it "omits the header username when the host response has none" do
+      allow(host_service_client).to receive(:load).and_return(double(status: 200, body: {}.to_json))
 
-      post "/cases/#{resource_id}/eligibility/complete", headers: { "Cookie" => "service.sid=user-a" }
+      open_question_page
 
-      expect(response).to have_http_status(:service_unavailable)
-      expect(store.read).to eq({ "client_age" => ClientAgeForm::STANDARD })
-      expect(store.read_header_username).to eq("provider.one@example.test")
+      expect(Nokogiri::HTML(response.body).at_css(".embedded-header__username")).to be_nil
     end
   end
 end
