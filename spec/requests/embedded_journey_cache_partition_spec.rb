@@ -66,19 +66,31 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
   end
 
   context "with a host layout that renders account metadata" do
+    let(:question_path) { "/cases/#{resource_id}/eligibility/client-age-group" }
+    let(:headers) { { "Cookie" => "service.sid=user-a" } }
+
     before do
       I18n.backend.store_translations(:en, layouts: { rcw: { service: { homepage_url: "/" } } })
       allow(ModeConfig).to receive(:embedded_layout).and_return("rcw/application")
+      # Without a prefilled client age the landing redirects once, straight to a page that renders.
+      allow(host_service_client).to receive(:load) do |**kwargs|
+        username = kwargs.fetch(:cookies).include?("user-a") ? "provider.one@example.test" : "provider.two@example.test"
+        double(status: 200, body: { "user" => { "username" => username } }.to_json)
+      end
     end
 
     after { I18n.reload! }
 
+    def open_question_page(request_headers = headers)
+      get "/cases/#{resource_id}/eligibility", headers: request_headers
+      expect(response).to redirect_to(question_path)
+      follow_redirect!(headers: request_headers)
+      expect(response).to have_http_status(:ok)
+    end
+
     it "shows each current user's plain-text label after redirect and reload" do
       { "user-a" => "provider.one@example.test", "user-b" => "provider.two@example.test" }.each do |session_id, username|
-        open_question_page(headers(session_id))
-        question_path = request.path
-
-        get question_path, headers: headers(session_id)
+        open_question_page({ "Cookie" => "service.sid=#{session_id}" })
 
         label = Nokogiri::HTML(response.body).at_css(".embedded-header__username")
         expect(label.text).to eq(username)
@@ -119,7 +131,6 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
 
     it "uses updated host metadata when resuming a saved assessment" do
       open_question_page
-      question_path = request.path
       answers = JourneyDataStore::RedisStore.new(resource_id, "user-a").read
       allow(host_service_client).to receive(:load).and_return(
         double(status: 200, body: {
@@ -129,10 +140,11 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
         }.to_json),
       )
 
-      get "/cases/#{resource_id}/eligibility?destination=check-answers", headers: { "Cookie" => "service.sid=user-a" }
+      get "/cases/#{resource_id}/eligibility?destination=check-answers", headers: headers
       expect(response).to redirect_to("/cases/#{resource_id}/eligibility/check-answers")
       get question_path, headers: headers
 
+      expect(Nokogiri::HTML(response.body).at_css(".embedded-header__username").text).to eq("provider.two@example.test")
       expect(response.body).not_to include("provider.one@example.test")
     end
 
@@ -148,18 +160,5 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
       expect(store.read).to eq({ "client_age" => ClientAgeForm::STANDARD })
       expect(store.read_header_username).to eq("provider.one@example.test")
     end
-  end
-
-  def headers(session_id = "user-a")
-    { "Cookie" => "service.sid=#{session_id}" }
-  end
-
-  # The eligibility entry point redirects through several pages before a
-  # question page renders. The number of redirects depends on each user's
-  # journey state, so follow until the response is no longer a redirect.
-  def open_question_page(request_headers = headers)
-    get "/cases/#{resource_id}/eligibility", headers: request_headers
-    follow_redirect!(headers: request_headers) while response.redirect?
-    expect(response).to have_http_status(:ok)
   end
 end
