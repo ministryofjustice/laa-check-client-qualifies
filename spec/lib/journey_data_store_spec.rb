@@ -147,6 +147,95 @@ RSpec.describe JourneyDataStore do
       end
     end
 
+    describe "header display metadata" do
+      let(:username) { "provider.one@example.test" }
+
+      it "keeps the username outside assessment answers" do
+        store.write({ "client_email" => "client.one@example.test" })
+        store.write_header_username(username)
+
+        expect(store.read_header_username).to eq(username)
+        expect(store.read).to eq({ "client_email" => "client.one@example.test" })
+      end
+
+      it "does not share the username with another session for the same case" do
+        another_store = described_class.new(resource_id, "another-fictional-session")
+        store.write_header_username(username)
+
+        expect(another_store.read_header_username).to be_nil
+      end
+
+      it "does not share the username with another case in the same session" do
+        another_store = described_class.new("another-fictional-case", session_id)
+        store.write_header_username(username)
+
+        expect(another_store.read_header_username).to be_nil
+      end
+
+      it "accepts a non-email username without rewriting it" do
+        store.write_header_username("provider-account-42")
+
+        expect(store.read_header_username).to eq("provider-account-42")
+      end
+
+      it "keeps markup-looking input as an unsafe string for the view to escape" do
+        markup_looking_username = "<strong>provider.one</strong>"
+        store.write_header_username(markup_looking_username)
+
+        expect(store.read_header_username).to eq(markup_looking_username)
+        expect(store.read_header_username).not_to be_html_safe
+      end
+
+      it "removes a previous username when the host supplies a blank or invalid value" do
+        [nil, "", " \t ", 42, { "username" => username }].each do |value|
+          store.write_header_username(username)
+          store.write_header_username(value)
+
+          expect(store.read_header_username).to be_nil
+        end
+      end
+
+      it "removes the username when deleting the journey" do
+        store.write({ "client_age" => "standard" })
+        store.write_header_username(username)
+
+        store.delete
+
+        expect(store.read_header_username).to be_nil
+        expect { store.read }.to raise_error(JourneyDataStore::KeyNotFound)
+      end
+
+      it "expires the display entry after 12 hours" do
+        store.write_header_username(username)
+
+        travel 12.hours + 1.second do
+          expect(store.read_header_username).to be_nil
+        end
+      end
+
+      it "preserves the answer deletion result when only display metadata exists" do
+        store.write_header_username(username)
+
+        expect(store.delete).to be(false)
+        expect(store.read_header_username).to be_nil
+      end
+
+      it "raises KeyNotFound for a blank host session cookie" do
+        blank_store = described_class.new(resource_id, " ")
+
+        expect { blank_store.read_header_username }.to raise_error(JourneyDataStore::KeyNotFound)
+        expect { blank_store.write_header_username(username) }.to raise_error(JourneyDataStore::KeyNotFound)
+      end
+
+      it "keeps display metadata for long session cookies separate per cookie" do
+        long_cookie = "session-cookie" * 1000
+        described_class.new(resource_id, long_cookie).write_header_username("provider.one@example.test")
+
+        expect(described_class.new(resource_id, long_cookie).read_header_username).to eq("provider.one@example.test")
+        expect(described_class.new(resource_id, "another-session-cookie").read_header_username).to be_nil
+      end
+    end
+
     describe "#cache_key" do
       let(:long_session_cookie) { "session-cookie" * 1000 }
       let(:long_cookie_store) { described_class.new(resource_id, long_session_cookie) }
