@@ -21,6 +21,14 @@ class EmbeddedResultsController < EmbeddedBaseController
   end
 
   def complete
+    deleted = journey_store.delete
+    @session_data_cache = nil
+    redirect_to case_path
+    if deleted != false
+      log_embedded_event(:info, event: "embedded.journey.completed", message: "Embedded journey completed",
+                                operation: "embedded.journey.save")
+    end
+  rescue JourneyDataStore::KeyNotFound
     redirect_to case_path
   end
 
@@ -42,8 +50,6 @@ private
     case response.status
     when 200
       redirect_to result_path(resource_id: params[:resource_id])
-      log_embedded_event(:info, event: "embedded.journey.completed", message: "Embedded journey completed",
-                                operation: "embedded.journey.save")
     when 302
       redirect_to_host_reauthentication(
         location: response.headers["location"] || response.headers["Location"],

@@ -133,12 +133,10 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
       expect(journey_store).not_to have_received(:delete)
     end
 
-    it "logs completion after saving the result" do
+    it "does not log completion on submission, leaving that to the return to the host" do
       submit_result
 
-      expect(logger).to have_received(:info).once.with(hash_including(
-                                                         message: "Embedded journey completed", context: hash_including(event: "embedded.journey.completed", caseId: resource_id),
-                                                       ))
+      expect(logger).not_to have_received(:info)
     end
 
     it "does not log completion if saving fails" do
@@ -287,22 +285,71 @@ RSpec.describe EmbeddedResultsController, ccq_mode: :embedded, type: :controller
   describe "POST #complete", :embedded_only do
     let(:resource_id) { "test_resource_id" }
     let(:journey_store) { instance_double(JourneyDataStore::RedisStore) }
+    let(:logger) { object_double(Rails.logger, info: nil, warn: nil, error: nil) }
 
     before do
+      allow(Rails).to receive(:logger).and_return(logger)
+      allow(logger).to receive(:tagged).and_yield
       allow(JourneyDataStore::RedisStore).to receive(:new).and_return(journey_store)
-      allow(journey_store).to receive(:read).and_return({ "api_response" => {} })
       allow(journey_store).to receive(:write)
-      allow(journey_store).to receive(:delete)
+      allow(journey_store).to receive(:delete).and_return(true)
     end
 
-    it "only navigates back to the case without saving or deleting the journey" do
+    it "does not save to the host again" do
       expect(HostServiceClient).not_to receive(:new)
-      expect(JourneyDataStore::RedisStore).not_to receive(:new)
+
+      post :complete, params: { resource_id: }
+    end
+
+    it "deletes the journey store" do
+      post :complete, params: { resource_id: }
+
+      expect(journey_store).to have_received(:delete)
+      expect(journey_store).not_to have_received(:write)
+    end
+
+    it "redirects to the case page" do
+      post :complete, params: { resource_id: }
+
+      expect(response).to redirect_to("/cases/#{resource_id}/task-list")
+    end
+
+    it "logs completion after deleting the saved journey" do
+      allow(journey_store).to receive(:delete) do
+        expect(logger).not_to have_received(:info)
+        true
+      end
+
+      post :complete, params: { resource_id: }
+
+      expect(logger).to have_received(:info).once.with(hash_including(
+                                                         message: "Embedded journey completed", context: hash_including(event: "embedded.journey.completed", caseId: resource_id),
+                                                       ))
+    end
+
+    it "does not log completion when there was nothing to delete" do
+      allow(journey_store).to receive(:delete).and_return(false)
 
       post :complete, params: { resource_id: }
 
       expect(response).to redirect_to("/cases/#{resource_id}/task-list")
-      expect(journey_store).not_to have_received(:delete)
+      expect(logger).not_to have_received(:info)
+    end
+
+    it "does not log completion when cache deletion raises" do
+      allow(journey_store).to receive(:delete).and_raise("Synthetic cache failure")
+
+      expect { post :complete, params: { resource_id: } }.to raise_error(RuntimeError, "Synthetic cache failure")
+      expect(logger).not_to have_received(:info)
+    end
+
+    it "still returns to the case when there is no host session to key the journey on" do
+      allow(journey_store).to receive(:delete).and_raise(JourneyDataStore::KeyNotFound)
+
+      post :complete, params: { resource_id: }
+
+      expect(response).to redirect_to("/cases/#{resource_id}/task-list")
+      expect(logger).not_to have_received(:info)
     end
   end
 

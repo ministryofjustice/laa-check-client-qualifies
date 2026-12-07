@@ -15,9 +15,9 @@ CCQ supports two modes:
 
 In embedded mode, CCQ saves the CFE assessment to the host before showing
 either the early or end-of-journey results page. The final "Save and continue"
-button only returns to the host; the temporary journey remains in Redis until
-its 12-hour cache expiry. Re-entering from the host refreshes that cache from
-the latest assessment saved to the host.
+button returns to the host and deletes the temporary journey from Redis (which
+otherwise expires after 12 hours). Re-entering from the host rebuilds that
+journey from the latest assessment saved to the host.
 
 When running in embedded mode, you can override the layout used by embedded controllers:
 - `CCQ_EMBEDDED_LAYOUT=application` - default embedded layout

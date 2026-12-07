@@ -185,28 +185,50 @@ RSpec.describe "embedded outcome logging", :embedded_only, ccq_mode: :embedded, 
     end
   end
 
-  it "logs completion after the host save and keeps the journey cache" do
+  it "saves to the host and keeps the journey cache without logging completion when the result is submitted" do
     perform_request(operation: :save)
 
     expect(response).to redirect_to(result_path(resource_id:))
-    expect(events.size).to eq(1)
-    expect(events.first).to include("level" => "INFO", "message" => "Embedded journey completed")
-    expect(events.first["context"]).to include("event" => "embedded.journey.completed")
+    expect(events).to be_empty
     expect(client).to have_received(:save).once
     expect(store).to have_received(:write).with(hash_including("api_response" => { "result_summary" => {} }))
     expect(store).not_to have_received(:delete)
   end
 
-  it "does not log a second completion event when the user returns to the host" do
+  def return_to_host
     post "/cases/#{resource_id}/eligibility/complete", headers:, env: { "action_dispatch.logger" => logger }
+  end
+
+  it "logs completion only after the journey cache is deleted when the user returns to the host" do
+    allow(store).to receive(:delete) do
+      expect(events).to be_empty
+      true
+    end
+
+    return_to_host
 
     expect(response).to redirect_to("/cases/#{resource_id}/task-list")
-    expect(events).to be_empty
+    expect(events.size).to eq(1)
+    expect(events.first).to include("level" => "INFO", "message" => "Embedded journey completed")
+    expect(events.first["context"]).to include("event" => "embedded.journey.completed")
     expect(client).not_to have_received(:save)
-    expect(store).not_to have_received(:delete)
+    expect(store).not_to have_received(:write)
   end
 
   [false, :raise].each do |failure|
+    it "does not log completion when cache deletion returns #{failure}" do
+      if failure == :raise
+        allow(store).to receive(:delete).and_raise("Synthetic cache failure")
+        expect { return_to_host }.to raise_error(RuntimeError, "Synthetic cache failure")
+      else
+        allow(store).to receive(:delete).and_return(false)
+        return_to_host
+        expect(response).to be_redirect
+      end
+
+      expect(events).to be_empty
+    end
+
     [false, true].each do |resumed|
       it "does not report hydration success when the initial cache write returns #{failure}, resumed=#{resumed}" do
         body = resumed ? { "data" => session_data, "result" => {} } : {}
