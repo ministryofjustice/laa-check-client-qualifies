@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "embedded question page titles", :embedded_only, ccq_mode: :embedded, type: :request do
   let(:resource_id) { "test_resource_id" }
   let(:question_path) { "/cases/#{resource_id}/eligibility/client-age-group" }
-  let(:journey_store) { instance_double(JourneyDataStore::RedisStore, read: {}, write: nil) }
+  let(:journey_store) { instance_double(JourneyDataStore::RedisStore, read: {}, read_header_username: nil, write: nil) }
 
   before do
     allow(ModeConfig).to receive(:embedded_layout).and_return("rcw/application")

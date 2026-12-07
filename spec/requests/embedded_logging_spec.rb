@@ -34,7 +34,7 @@ RSpec.describe "embedded outcome logging", :embedded_only, ccq_mode: :embedded, 
   before do
     allow(Rails).to receive(:logger).and_return(logger)
     allow(JourneyDataStore::RedisStore).to receive(:new).and_return(store)
-    allow(store).to receive_messages(read: session_data, write: true, delete: true)
+    allow(store).to receive_messages(read: session_data, write: true, write_header_username: true, delete: true)
     allow(HostServiceClient).to receive(:new).and_return(client)
     allow(client).to receive_messages(load: double(status: 200, body: {}), save: double(status: 200))
   end

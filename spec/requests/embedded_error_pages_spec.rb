@@ -19,7 +19,7 @@ RSpec.describe "Embedded generic error pages", :embedded_only, ccq_mode: :embedd
     I18n.backend.store_translations(:en, layouts: { rcw: { service: { homepage_url: "/" } } })
     allow(ModeConfig).to receive(:embedded_layout).and_return(embedded_layout)
     allow(JourneyDataStore::RedisStore).to receive(:new).and_return(store)
-    allow(store).to receive_messages(read: session_data, write: true)
+    allow(store).to receive_messages(read: session_data, read_header_username: nil, write: true)
     allow(HostServiceClient).to receive(:new).and_return(client)
     allow(Rails.application).to receive(:env_config).and_return(Rails.application.env_config.merge(exception_env))
   end

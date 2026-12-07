@@ -15,6 +15,9 @@ class EmbeddedLandingsController < EmbeddedBaseController
     case response.status
     when 200
       body = response.body.is_a?(String) ? JSON.parse(response.body) : response.body
+      host_user = body["user"]
+      username = host_user["username"] if host_user.is_a?(Hash)
+      journey_store.write_header_username(username)
       if resumable_assessment?(body)
         hydrated = journey_store.write(resumed_journey_data(body)) != false
         redirect_to send(resumable_destination_path_helper, resource_id: params[:resource_id])
