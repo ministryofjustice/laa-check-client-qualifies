@@ -2,11 +2,12 @@ require "rails_helper"
 
 RSpec.describe "layouts/rcw/application", :embedded_only, ccq_mode: :embedded, type: :view do
   before do
+    view.extend(EmbeddedBaseController._helpers)
     allow(ENV).to receive(:[]).and_call_original
     allow(ENV).to receive(:[]).with("HOST_SERVICE_GTM_CONTAINER_ID").and_return("GTM-TEST")
     allow(ENV).to receive(:[]).with("HOST_SERVICE_GA4_MEASUREMENT_ID").and_return("G-TEST")
     allow(ENV).to receive(:[]).with("HOST_SERVICE_ANALYTICS_ENVIRONMENT").and_return("staging")
-    allow(view).to receive(:content_security_policy_nonce).and_return("ccq-nonce")
+    allow(view).to receive_messages(content_security_policy_nonce: "ccq-nonce", embedded_header_username: nil)
     allow(view).to receive(:t).and_call_original
     allow(view).to receive(:t).with("layouts.rcw.service.homepage_url").and_return("/")
   end

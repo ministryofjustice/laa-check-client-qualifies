@@ -17,7 +17,7 @@ RSpec.describe "Embedded unknown question paths", :embedded_only, ccq_mode: :emb
     I18n.backend.store_translations(:en, layouts: { rcw: { service: { homepage_url: "/" } } })
     allow(ModeConfig).to receive(:embedded_layout).and_return("rcw/application")
     allow(JourneyDataStore::RedisStore).to receive(:new).and_return(store)
-    allow(store).to receive_messages(read: session_data, write: true)
+    allow(store).to receive_messages(read: session_data, read_header_username: nil, write: true)
     allow(Rails.application).to receive(:env_config).and_return(Rails.application.env_config.merge(exception_env))
   end
 

@@ -6,7 +6,8 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
     let(:resource_id) { "test_resource_id" }
     let(:session_data) { { "key" => "value" } }
     let(:journey_store) { instance_double(JourneyDataStore::RedisStore) }
-    let(:response_body) { {}.to_json }
+    let(:username) { "provider.one@example.test" }
+    let(:response_body) { { "user" => { "username" => username } }.to_json }
     let(:host_service_response) { double(status: 200, body: response_body) }
     let(:first_step) { Steps::Helper.first_step(session_data) }
     let(:step_url_fragment) { Flow::Handler.url_fragment(first_step) }
@@ -17,6 +18,7 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
       allow(HostServiceClient).to receive(:new).and_return(host_service_client)
       allow(journey_store).to receive(:read).and_return(session_data)
       allow(journey_store).to receive(:write)
+      allow(journey_store).to receive(:write_header_username)
       allow(FeatureFlags).to receive(:session_flags).and_return({})
       allow(host_service_client).to receive(:load).and_return(host_service_response)
       allow(Rails).to receive(:logger).and_return(logger)
@@ -41,6 +43,32 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
 
     it "redirects to the first step of the embedded journey" do
       expect(response).to redirect_to(step_path(resource_id:, step_url_fragment:))
+    end
+
+    it "stores the host username for the header" do
+      expect(journey_store).to have_received(:write_header_username).once.with(username)
+    end
+
+    [{}, { "user" => nil }, { "user" => "not-a-user-object" }, { "user" => [] }].each do |body|
+      it "clears the header username when the host response body is #{body.inspect}" do
+        allow(host_service_client).to receive(:load).and_return(double(status: 200, body:))
+
+        get :show, params: { resource_id: }
+
+        expect(journey_store).to have_received(:write_header_username).with(nil)
+      end
+    end
+
+    [302, 401, 403, 500].each do |status|
+      it "does not store the username from a #{status} host response" do
+        allow(host_service_client).to receive(:load).and_return(
+          double(status:, body: { "user" => { "username" => "provider.two@example.test" } }, headers: { "location" => "/auth/sign-in" }),
+        )
+
+        get :show, params: { resource_id: }
+
+        expect(journey_store).not_to have_received(:write_header_username).with("provider.two@example.test")
+      end
     end
 
     it "logs the hydrated fresh journey once" do
@@ -171,7 +199,7 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
     end
 
     context "when host service response body is already parsed" do
-      let(:response_body) { {} }
+      let(:response_body) { { "user" => { "username" => username } } }
 
       it "initializes journey data and redirects without JSON parsing" do
         get :show, params: { resource_id: }
@@ -193,6 +221,7 @@ RSpec.describe EmbeddedLandingsController, ccq_mode: :embedded, type: :controlle
             "client_age" => ClientAgeForm::STANDARD,
           },
           "result" => { "indication" => true },
+          "user" => { "username" => username },
         }.to_json
       end
 

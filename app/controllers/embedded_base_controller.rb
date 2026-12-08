@@ -1,5 +1,6 @@
 class EmbeddedBaseController < ApplicationController
   layout :embedded_layout_path
+  helper_method :embedded_header_username
 
   skip_before_action :authenticate, :check_maintenance_mode, :specify_feedback_widget, :specify_freetext_feedback_page_name
   after_action :persist_journey_data, if: -> { @session_data_cache.present? }
@@ -19,6 +20,12 @@ class EmbeddedBaseController < ApplicationController
   around_action :tag_logs_with_resource_id
 
 private
+
+  def embedded_header_username
+    journey_store.read_header_username
+  rescue JourneyDataStore::KeyNotFound
+    nil
+  end
 
   def log_embedded_event(level, event:, message:, operation:, **context)
     Rails.logger.public_send(level, {

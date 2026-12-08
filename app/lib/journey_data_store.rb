@@ -47,10 +47,37 @@ class JourneyDataStore
     end
 
     def delete
-      Rails.cache.delete(cache_key)
+      deleted = delete_answers
+      delete_header_username
+      deleted
+    end
+
+    def read_header_username
+      value = Rails.cache.read(header_username_cache_key)
+      value if value.is_a?(String) && value.present?
+    end
+
+    def write_header_username(value)
+      if value.is_a?(String) && value.present?
+        Rails.cache.write(header_username_cache_key, value, expires_in: 12.hours)
+      else
+        delete_header_username
+      end
     end
 
   private
+
+    def delete_answers
+      Rails.cache.delete(cache_key)
+    end
+
+    def delete_header_username
+      Rails.cache.delete(header_username_cache_key)
+    end
+
+    def header_username_cache_key
+      "#{cache_key}:header-username"
+    end
 
     def cache_key
       raise KeyNotFound if @session_id.blank?

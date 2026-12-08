@@ -13,7 +13,7 @@ RSpec.describe "Embedded review and result page titles", :embedded_only, ccq_mod
       "early_result" => early_result,
     ).compact
   end
-  let(:journey_store) { instance_double(JourneyDataStore::RedisStore, read: journey_data, write: nil) }
+  let(:journey_store) { instance_double(JourneyDataStore::RedisStore, read: journey_data, read_header_username: nil, write: nil) }
   let(:embedded_layout) { "application" }
 
   before do

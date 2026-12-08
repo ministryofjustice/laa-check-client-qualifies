@@ -147,6 +147,61 @@ RSpec.describe JourneyDataStore do
       end
     end
 
+    describe "header username" do
+      let(:username) { "provider.one@example.test" }
+
+      it "is stored separately from the assessment answers" do
+        store.write({ "client_age" => "standard" })
+        store.write_header_username(username)
+
+        expect(store.read_header_username).to eq(username)
+        expect(store.read).to eq({ "client_age" => "standard" })
+      end
+
+      it "is not shared with another session for the same case" do
+        store.write_header_username(username)
+
+        expect(described_class.new(resource_id, "another_session_cookie").read_header_username).to be_nil
+      end
+
+      it "is not shared with another case in the same session" do
+        store.write_header_username(username)
+
+        expect(described_class.new("another_resource_id", session_id).read_header_username).to be_nil
+      end
+
+      [nil, "", " \t ", 42, { "username" => "provider.one@example.test" }].each do |value|
+        it "is cleared when written as #{value.inspect}" do
+          store.write_header_username(username)
+          store.write_header_username(value)
+
+          expect(store.read_header_username).to be_nil
+        end
+      end
+
+      it "expires after 12 hours" do
+        store.write_header_username(username)
+
+        travel 12.hours + 1.second do
+          expect(store.read_header_username).to be_nil
+        end
+      end
+
+      it "is removed when the journey is deleted" do
+        store.write({ "client_age" => "standard" })
+        store.write_header_username(username)
+
+        expect(store.delete).to be(true)
+        expect(store.read_header_username).to be_nil
+      end
+
+      it "does not make delete report success when no answers existed" do
+        store.write_header_username(username)
+
+        expect(store.delete).to be(false)
+      end
+    end
+
     describe "#cache_key" do
       let(:long_session_cookie) { "session-cookie" * 1000 }
       let(:long_cookie_store) { described_class.new(resource_id, long_session_cookie) }
