@@ -48,6 +48,7 @@ RSpec.describe "embedded journey cache partitioning", :embedded_only, ccq_mode: 
     expect(first_store.read_header_username).to be_nil
     expect(second_store.read).to include("client_age" => ClientAgeForm::UNDER_18)
     expect(second_store.read_header_username).to eq("provider.two@example.test")
+    expect(host_service_client).not_to have_received(:save)
   end
 
   context "with a host layout that renders account metadata" do

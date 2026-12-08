@@ -13,6 +13,12 @@ CCQ supports two modes:
 - `CCQ_MODE=standalone` - full service journey (**default**)
 - `CCQ_MODE=embedded` - journey fragment for host services
 
+In embedded mode, CCQ saves the CFE assessment to the host before showing
+either the early or end-of-journey results page. The final "Save and continue"
+button returns to the host and deletes the temporary journey from Redis (which
+otherwise expires after 12 hours). Re-entering from the host rebuilds that
+journey from the latest assessment saved to the host.
+
 When running in embedded mode, you can override the layout used by embedded controllers:
 - `CCQ_EMBEDDED_LAYOUT=application` - default embedded layout
 - `CCQ_EMBEDDED_LAYOUT=<layout_path>` - use `app/views/layouts/<layout_path>.html.*` (for namespaced layouts, use `/`, for example `rcw/application`)

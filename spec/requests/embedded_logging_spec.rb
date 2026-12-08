@@ -37,6 +37,7 @@ RSpec.describe "embedded outcome logging", :embedded_only, ccq_mode: :embedded, 
     allow(store).to receive_messages(read: session_data, write: true, write_header_username: true, delete: true)
     allow(HostServiceClient).to receive(:new).and_return(client)
     allow(client).to receive_messages(load: double(status: 200, body: {}), save: double(status: 200))
+    allow(CfeService).to receive(:call).and_return({ "result_summary" => {} })
   end
 
   def entries
@@ -49,7 +50,7 @@ RSpec.describe "embedded outcome logging", :embedded_only, ccq_mode: :embedded, 
 
   def perform_request(operation: :load, resource: resource_id, request_headers: headers, env: {})
     path = "/cases/#{resource}/eligibility"
-    path += "/complete" if operation == :save
+    path += "/check-result" if operation == :save
     public_send(operation == :load ? :get : :post, path, headers: request_headers,
                                                          env: { "action_dispatch.logger" => logger }.merge(env))
   end
@@ -184,19 +185,33 @@ RSpec.describe "embedded outcome logging", :embedded_only, ccq_mode: :embedded, 
     end
   end
 
-  it "logs completion only after the host save and cache deletion" do
+  it "saves to the host and keeps the journey cache without logging completion when the result is submitted" do
+    perform_request(operation: :save)
+
+    expect(response).to redirect_to(result_path(resource_id:))
+    expect(events).to be_empty
+    expect(client).to have_received(:save).once
+    expect(store).to have_received(:write).with(hash_including("api_response" => { "result_summary" => {} }))
+    expect(store).not_to have_received(:delete)
+  end
+
+  def return_to_host
+    post "/cases/#{resource_id}/eligibility/complete", headers:, env: { "action_dispatch.logger" => logger }
+  end
+
+  it "logs completion only after the journey cache is deleted when the user returns to the host" do
     allow(store).to receive(:delete) do
       expect(events).to be_empty
-      expect(client).to have_received(:save).once
       true
     end
 
-    perform_request(operation: :save)
+    return_to_host
 
     expect(response).to redirect_to("/cases/#{resource_id}/task-list")
     expect(events.size).to eq(1)
     expect(events.first).to include("level" => "INFO", "message" => "Embedded journey completed")
     expect(events.first["context"]).to include("event" => "embedded.journey.completed")
+    expect(client).not_to have_received(:save)
     expect(store).not_to have_received(:write)
   end
 
@@ -204,14 +219,10 @@ RSpec.describe "embedded outcome logging", :embedded_only, ccq_mode: :embedded, 
     it "does not log completion when cache deletion returns #{failure}" do
       if failure == :raise
         allow(store).to receive(:delete).and_raise("Synthetic cache failure")
+        expect { return_to_host }.to raise_error(RuntimeError, "Synthetic cache failure")
       else
         allow(store).to receive(:delete).and_return(false)
-      end
-
-      if failure == :raise
-        expect { perform_request(operation: :save) }.to raise_error(RuntimeError, "Synthetic cache failure")
-      else
-        perform_request(operation: :save)
+        return_to_host
         expect(response).to be_redirect
       end
 
