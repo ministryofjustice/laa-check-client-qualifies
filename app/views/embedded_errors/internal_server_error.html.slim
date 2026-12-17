@@ -3,9 +3,8 @@
   h1.govuk-heading-l = t("embedded_errors.problem.title")
 
   p.govuk-body = t("embedded_errors.problem.try_again")
-  p.govuk-body = t("embedded_errors.problem.not_saved")
-  p.govuk-body = t("embedded_errors.problem.resources_html")
-  p.govuk-body = t("embedded_errors.problem.contact")
-  ul.govuk-list.govuk-list--bullet
-    li = t("embedded_errors.problem.telephone")
-    li = t("embedded_errors.problem.webchat_html")
+  p.govuk-body = t("embedded_errors.problem.pdf_forms_html")
+  p.govuk-body = t("embedded_errors.problem.contact_html")
+
+  = link_to t("embedded_errors.problem.return_to_case_list"), "/cases",
+            class: "govuk-button", role: "button", data: { module: "govuk-button" }
