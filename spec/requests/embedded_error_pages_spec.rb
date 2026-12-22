@@ -79,7 +79,12 @@ RSpec.describe "Embedded generic error pages", :embedded_only, ccq_mode: :embedd
       expect(response).to have_http_status(:internal_server_error)
       expect(document.at_css("h1").text).to eq("Sorry, there is a problem with the service")
       expect(document.at_css("title").text).to eq("Sorry, there is a problem with the service - Record controlled work - GOV.UK")
-      expect(response.body).to include("We have not saved your answers.", "0300 200 2020")
+      expect(response.body).to include(
+        '<a href="https://www.gov.uk/government/collections/controlled-work-application-forms" class="govuk-link">controlled work PDF forms</a>',
+        '<a href="mailto:record-controlled-work@justice.gov.uk" class="govuk-link">Contact us</a> if you need help.',
+        "Finish and return to case list",
+      )
+      expect(document.at_css("a.govuk-button")["href"]).to eq("/cases")
     end
 
     it "renders the RCW-branded service problem page for a 422" do
@@ -89,7 +94,7 @@ RSpec.describe "Embedded generic error pages", :embedded_only, ccq_mode: :embedd
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(document.at_css("h1").text).to eq("Sorry, there is a problem with the service")
-      expect(response.body).not_to include("We have not saved your answers.")
+      expect(response.body).not_to include("controlled work PDF forms")
     end
 
     it "uses the host shell rather than the static CCQ page" do
