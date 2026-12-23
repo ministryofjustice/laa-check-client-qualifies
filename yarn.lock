@@ -557,10 +557,10 @@ puppeteer@25.18.1:
     puppeteer-core "25.18.1"
     typed-query-selector "^2.12.3"
 
-rails_admin@3.3.1:
-  version "3.3.1"
-  resolved "https://registry.yarnpkg.com/rails_admin/-/rails_admin-3.3.1.tgz#0a82cac3a240e3a41c333f3c14c9e4d510c05eec"
-  integrity sha512-p2EEi8w7Z6BynrwcBtuH9pWHmy9sGTFgZeyFAGhyi7oGRF6Gu6vTD+OABinmEsQ77510ZHesdukrvw5bkaKMJQ==
+rails_admin@3.3.2:
+  version "3.3.2"
+  resolved "https://registry.yarnpkg.com/rails_admin/-/rails_admin-3.3.2.tgz#9d656a6d0891f8c580249fdaa45e7db074277981"
+  integrity sha512-KkLeRhd2LSBa2tU+DLITmxBPUsISn6NkNFJMAqPHobKkTDpbmRuUROI4DXRy3nOjUgZSFmh1IG2FQ49Nr0jEqg==
   dependencies:
     "@babel/runtime" "^7.16.7"
     "@fortawesome/fontawesome-free" ">=5.15.0 <7.0.0"
